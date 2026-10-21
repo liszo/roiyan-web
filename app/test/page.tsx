@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { connection } from "next/server";
 import { getPillars, getServices } from "@/lib/api/client";
 import { toFarsiDigits } from "@/lib/farsiNumerals";
 import { formatTomanWithUnit } from "@/lib/money";
@@ -6,6 +7,9 @@ import { formatTomanWithUnit } from "@/lib/money";
 export const metadata = { robots: { index: false } };
 
 async function SampleData() {
+  // Render at request time, not during `next build`: the build server (Liara)
+  // doesn't need API_URL / USE_MOCK_API, only the running app does.
+  await connection();
   const [pillars, services] = await Promise.all([getPillars(), getServices()]);
   const sample = services[0];
 

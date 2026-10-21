@@ -1,36 +1,44 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# roiyan-web
 
-## Getting Started
+Front end of **roiyan.com** — Persian (RTL) Next.js 16 site: pages, 9-screen wizard, plan page, `/panel`.
+Data comes only from `roiyan-api` (NestJS). Rules for Claude and contributors: `CLAUDE.md`. Design: `DESIGN.md`.
 
-First, run the development server:
+## Run locally
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+| Command | What it does | Success looks like |
+|---|---|---|
+| `npm install` | Downloads the packages in `package.json` | Ends with "added … packages" |
+| `copy .env.example .env.local` (PowerShell) | Creates your local settings file (sample data on) | A new `.env.local` file appears |
+| `npm run dev` | Starts the site for development | Open http://localhost:3000 |
+| `npm run build` | Makes the production build (same as Liara) | Route table + `prepare-standalone: copied .next/static` |
+| `npm run lint` | Checks the code | No errors printed |
+| `npm start` | Runs the production build | `Ready` — open http://localhost:3000 |
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Deploy to Liara (D-087)
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Liara settings live in `liara.json` (app `roiyan-web`, platform `next`, Node 22, port 3000, build in Iran).
+`.liaraignore` decides what is uploaded: no `node_modules`, `.next`, `.env*`, `docs/`, `content/` or Claude files.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+**Once**
 
-## Learn More
+1. Liara console → create an app, platform **Next.js**, name **`roiyan-web`** (must match `"app"` in `liara.json`).
+2. App → Settings → **Environment variables** → add `USE_MOCK_API` = `true` → save. (Liara restarts the app.)
+3. Terminal: `npm install -g @liara/cli` (installs Liara's tool), then `liara login` (asks for your Liara email and password — Liara's own program, that's fine).
 
-To learn more about Next.js, take a look at the following resources:
+**Every deploy**
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+1. `npm run build` and `npm run lint` pass locally.
+2. `liara deploy` — uploads the project; Liara runs `npm install`, `npm run build`, then `npm start`.
+3. ✅ The terminal ends with a success message; open `https://roiyan-web.liara.run` on your phone over mobile data.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+**When the API is live:** set `USE_MOCK_API` = `false`, add `API_URL` = `https://api.roiyan.com`, `API_INTERNAL_KEY`, `REVALIDATE_SECRET` (values from the password manager). No redeploy needed — environment variables are read when the app starts.
 
-## Deploy on Vercel
+**If the build fails while downloading packages:** in `liara.json` change `"location": "iran"` to `"germany"` and deploy again. If one package is missing from Liara's npm mirror, add `"mirror": false` inside `"next"`.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+**Launch day (`42_PROJECTS.md` Phase 3):** remove the pre-launch `noindex` (in `app/layout.tsx` and `app/robots.ts`), then Liara app → Domains → add `roiyan.com` and `www.roiyan.com` and copy the DNS records Liara shows to the DNS provider.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+One deploy path only: `liara deploy` from the terminal. If we later switch to Liara's GitHub integration, stop using `liara deploy` and remove `"app"` and `"platform"` from `liara.json` (Liara's docs say they must not be used with GitHub deploys).
+
+## How production runs
+
+`next.config.ts` sets `output: "standalone"` (Liara's documented setting; `"modifyConfig": false` stops Liara from editing the config). After `next build`, `scripts/prepare-standalone.mjs` copies `public/` and `.next/static/` into `.next/standalone/`, and `npm start` (`scripts/start.mjs`) runs `.next/standalone/server.js` on `0.0.0.0:$PORT`. Pages that read API data at request time call `connection()`, so the build itself never needs `API_URL`.

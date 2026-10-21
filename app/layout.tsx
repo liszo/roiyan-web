@@ -13,6 +13,9 @@ const vazirmatn = localFont({
 
 export const metadata: Metadata = {
   title: "رویان | تشخیص و رشد کسب‌وکار",
+  // Pre-launch: keep every page out of search results. Remove on launch day
+  // together with the rule in app/robots.ts.
+  robots: { index: false, follow: false },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
