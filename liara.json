@@ -1,12 +1,9 @@
 {
-  "app": "roiyan-web",
-  "platform": "next",
+  "app": "roiyanfrontend",
+  "platform": "docker",
   "port": 3000,
   "build": {
+    "dockerfile": "./Dockerfile",
     "location": "iran"
-  },
-  "next": {
-    "nodeVersion": "22",
-    "modifyConfig": false
   }
 }

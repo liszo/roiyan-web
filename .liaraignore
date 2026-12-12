@@ -1,5 +1,6 @@
-# Files `liara deploy` must NOT upload.
+# Files `liara deploy` must NOT upload (keep in step with .dockerignore).
 # When this file exists Liara ignores .gitignore, so everything from .gitignore is repeated here.
+# The Docker build needs: Dockerfile, package*.json, app/, components/, lib/, public/, scripts/, configs.
 
 # dependencies and build output (Liara installs and builds on its own servers)
 node_modules

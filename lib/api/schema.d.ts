@@ -670,6 +670,39 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/panel/files/presign": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Get a 10-minute upload link for one file (images, MP4/WebM, GLB, PDF) */
+        post: operations["FilesController_presign"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/panel/files": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["FilesController_list"];
+        put?: never;
+        post?: never;
+        delete: operations["FilesController_remove"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -679,6 +712,8 @@ export interface components {
             status: "ok" | "error";
             /** @enum {string} */
             db: "ok" | "error";
+            /** @enum {string} */
+            storage: "ok" | "error" | "off";
             uptimeSeconds: number;
         };
         Pillar: {
@@ -1142,6 +1177,31 @@ export interface components {
              * @default false
              */
             followUp: boolean;
+        };
+        PresignUpload: {
+            /** @enum {string} */
+            folder: "hero" | "posters" | "images" | "models" | "cases" | "docs";
+            filename: string;
+            contentType: string;
+            sizeBytes: number;
+        };
+        /** @description PUT the file to uploadUrl with exactly these headers within 10 minutes */
+        PresignedUpload: {
+            key: string;
+            uploadUrl: string;
+            /** @enum {string} */
+            method: "PUT";
+            headers: {
+                [key: string]: string;
+            };
+            publicUrl: string | null;
+            expiresInSeconds: number;
+        };
+        StoredFile: {
+            key: string;
+            sizeBytes: number;
+            lastModified: string | null;
+            publicUrl: string | null;
         };
     };
     responses: never;
@@ -2100,6 +2160,74 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    FilesController_presign: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PresignUpload"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PresignedUpload"];
+                };
+            };
+        };
+    };
+    FilesController_list: {
+        parameters: {
+            query?: {
+                prefix?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StoredFile"][];
+                };
+            };
+        };
+    };
+    FilesController_remove: {
+        parameters: {
+            query: {
+                key: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {boolean} */
+                        ok: true;
+                    };
+                };
             };
         };
     };

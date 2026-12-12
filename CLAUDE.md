@@ -2,7 +2,7 @@
 
 > **Purpose:** instructions for Claude (Claude Code or chat) when working on the roiyan.com **front-end** code. Copy this file to the `roiyan-web` repo root as `CLAUDE.md` (and `22_DESIGN.md` as `DESIGN.md`). The back end (`roiyan-api`, NestJS) has its own CLAUDE.md in that repo; architecture in `21_TECH_ARCHITECTURE.md`.
 > **Read when:** before writing, reviewing or debugging any roiyan.com front-end code.
-> **Updated:** 2026-12-12 (21 Azar 1405) — connected to roiyan-api (generated types, revalidate webhook, env template), Next.js 16.5.1; 2026-10-21 (29 Mehr 1405) — Liara deploy setup (standalone output, `liara.json`, `.liaraignore`, pre-launch noindex); 2026-10-14: WordPress removed; the front end talks only to our NestJS API (D-090…D-093); fresh Next.js 16 project (D-088); everything on Liara (D-087); rich media under a budget (D-086); brand fixed (D-077)
+> **Updated:** 2026-12-12 (21 Azar 1405) — Liara Docker app (Dockerfile), media from object storage; connected to roiyan-api (generated types, revalidate webhook, env template), Next.js 16.5.1; 2026-10-21 (29 Mehr 1405) — Liara deploy setup (standalone output, `liara.json`, `.liaraignore`, pre-launch noindex); 2026-10-14: WordPress removed; the front end talks only to our NestJS API (D-090…D-093); fresh Next.js 16 project (D-088); everything on Liara (D-087); rich media under a budget (D-086); brand fixed (D-077)
 
 ## What this project is
 
@@ -50,7 +50,8 @@ npm run api:types    # regenerate lib/api/schema.d.ts from the API's OpenAPI (af
 | `app/api/revalidate/route.ts` | Webhook the API calls when catalog/prices change (secret-checked) |
 | `messages/fa.json` | All static UI strings (next-intl) |
 | `proxy.ts` | Next.js 16 name for the old `middleware.ts` (protects `/panel`) |
-| `liara.json` | Liara deploy settings: app `roiyan-web`, platform `next`, port 3000, `build.location`, `next.nodeVersion` "22", `next.modifyConfig` false |
+| `liara.json`, `Dockerfile`, `.dockerignore` | Liara **Docker** app `roiyanfrontend`, port 3000, built in Iran through Liara's Docker Hub and npm mirrors; runs `.next/standalone/server.js` as user `node` |
+| `lib/media.ts` | `mediaUrl(key)` → file in Liara object storage (`MEDIA_BASE_URL`) |
 | `.liaraignore` | What `liara deploy` must not upload (replaces `.gitignore` for Liara — keep both in sync) |
 | `scripts/prepare-standalone.mjs`, `scripts/start.mjs` | `postbuild` copies static files into `.next/standalone`; `npm start` runs the standalone server on `0.0.0.0:$PORT` |
 | `.env.example` | Template for `.env.local` (no real values) |
@@ -108,8 +109,9 @@ npm run api:types    # regenerate lib/api/schema.d.ts from the API's OpenAPI (af
 ## Infra gotchas
 
 - **One deploy path:** Liara only (CLI `liara deploy` or Liara's GitHub integration — pick one, never both).
-- Liara builds run `npm install` → `npm run build` → `npm start`: commit `package-lock.json`, pin versions, keep the `start` script. If package downloads fail from the Iran build location, set `"build": { "location": "germany" }` in `liara.json`; if a package is missing from Liara's npm mirror, set `"next": { "mirror": false }` (Liara docs: liara.json reference).
-- Keep `output: "standalone"` in `next.config.ts` (Liara's documented Next.js setting); `liara.json` has `"modifyConfig": false` so Liara doesn't edit the `.ts` config.
+- Liara builds the `Dockerfile` (`npm ci` → `npm run build`): commit `package-lock.json` and pin versions. If pulling the base image or packages fails from the Iran build location, set `"build": { "location": "germany" }` in `liara.json`.
+- Keep `output: "standalone"` in `next.config.ts`: the Docker image runs only `.next/standalone`. After adding files the server needs at runtime (outside `public/` and `.next/static`), check `docker build` still works.
+- The app runs as a Liara Docker app in private network `roiyan`: `API_URL=http://roiyanbackend:3000` (the API's app name as host).
 - The build must not depend on runtime env vars: anything that reads the API at request time goes inside `<Suspense>` and calls `await connection()` (or uses `"use cache"` with revalidation). Env vars set in Liara are read when the app starts — changing them needs a restart, not a redeploy.
 - Pre-launch: the whole site is `noindex` (`app/layout.tsx` metadata + `app/robots.ts`). Remove both on launch day.
 - roiyan.com DNS is managed externally → to connect a domain or subdomain to a Liara app, add the records Liara's panel shows at the DNS provider.

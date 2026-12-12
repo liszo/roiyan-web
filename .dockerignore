@@ -1,0 +1,24 @@
+# Not sent into the Docker build (keep in step with .liaraignore)
+node_modules
+.next
+out
+build
+coverage
+*.tsbuildinfo
+next-env.d.ts
+.git
+.env*
+!.env.example
+.vercel
+.vscode
+.idea
+*.pem
+npm-debug.log*
+
+# internal material — not needed to build or run the site
+refs
+docs
+content
+.claude
+.agents
+skills-lock.json

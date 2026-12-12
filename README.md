@@ -15,31 +15,43 @@ Data comes only from `roiyan-api` (NestJS). Rules for Claude and contributors: `
 | `npm start` | Runs the production build | `Ready` — open http://localhost:3000 |
 | `npm run api:types` | Regenerates `lib/api/schema.d.ts` from roiyan-api's `/docs/json` (run after API changes; needs `API_URL` in `.env.local`) | `api:types: wrote lib/api/schema.d.ts` |
 
-## Deploy to Liara (D-087)
+## Deploy to Liara (D-087) — Docker app
 
-Liara settings live in `liara.json` (app `roiyan-web`, platform `next`, Node 22, port 3000, build in Iran).
-`.liaraignore` decides what is uploaded: no `node_modules`, `.next`, `.env*`, `docs/`, `content/` or Claude files.
+The site runs as a **Docker** app on Liara, in the same private network (`roiyan`) as the API, the PostgreSQL database and the object-storage bucket. Full list of Liara resources and the back-end steps: roiyan-api `README.md` (and `25_BACKEND_SETUP_GUIDE.md`).
 
 **Once**
 
-1. Liara console → create an app, platform **Next.js**, name **`roiyan-web`** (must match `"app"` in `liara.json`).
-2. App → Settings → **Environment variables** → add `USE_MOCK_API` = `true` → save. (Liara restarts the app.)
-3. Terminal: `npm install -g @liara/cli` (installs Liara's tool), then `liara login` (asks for your Liara email and password — Liara's own program, that's fine).
+1. Liara console → Apps → create → platform **Docker** → name **`roiyanfrontend`** (must match `"app"` in `liara.json`) → private network **`roiyan`**.
+2. App → Settings → **Environment variables**:
+
+   ```
+   USE_MOCK_API=false
+   API_URL=http://roiyanbackend:3000
+   API_INTERNAL_KEY=<same as roiyan-api>
+   REVALIDATE_SECRET=<same as roiyan-api>
+   MEDIA_BASE_URL=<public address of the roiyan-media bucket>
+   ```
+
+   `API_URL` uses the private network (the API's app name as host). Before the API exists, set only `USE_MOCK_API=true`.
+3. Terminal: `npm install -g @liara/cli`, then `liara login` (Liara's own program asks for your email and password).
 
 **Every deploy**
 
 1. `npm run build` and `npm run lint` pass locally.
-2. `liara deploy` — uploads the project; Liara runs `npm install`, `npm run build`, then `npm start`.
-3. ✅ The terminal ends with a success message; open `https://roiyan-web.liara.run` on your phone over mobile data.
+2. `liara deploy` — uploads the project (without what `.liaraignore` lists); Liara builds the `Dockerfile` (base image and npm packages through Liara's mirrors) and starts the container on port 3000.
+   - Console alternative: zip the folder **without** `node_modules`, `.next`, `.git` and **`.env.local`** → app → new deploy → upload → port **3000**.
+3. ✅ The deploy ends with a success message; open `https://roiyanfrontend.liara.run` on your phone over mobile data.
 
-**When the API is live:** set `USE_MOCK_API` = `false`, add `API_URL` = `https://api.roiyan.com` (or the temporary `https://roiyan-api.liara.run`), `API_INTERNAL_KEY` and `REVALIDATE_SECRET` — the **same** values as in the `roiyan-api` app (values from the password manager). No redeploy needed — environment variables are read when the app starts. roiyan-api calls `/api/revalidate` after a price change in `/panel`, so catalog pages refresh by themselves.
+Changing environment variables needs only a restart (Liara restarts on save), not a new build: they are read when the container starts. roiyan-api calls `/api/revalidate` after a price change in `/panel`, so catalog pages refresh by themselves.
 
-**If the build fails while downloading packages:** in `liara.json` change `"location": "iran"` to `"germany"` and deploy again. If one package is missing from Liara's npm mirror, add `"mirror": false` inside `"next"`.
+**If the build fails** while pulling the base image or packages, check Liara's mirror status; as a fallback set `"location": "germany"` under `"build"` in `liara.json`.
 
 **Launch day (`42_PROJECTS.md` Phase 3):** remove the pre-launch `noindex` (in `app/layout.tsx` and `app/robots.ts`), then Liara app → Domains → add `roiyan.com` and `www.roiyan.com` and copy the DNS records Liara shows to the DNS provider.
 
-One deploy path only: `liara deploy` from the terminal. If we later switch to Liara's GitHub integration, stop using `liara deploy` and remove `"app"` and `"platform"` from `liara.json` (Liara's docs say they must not be used with GitHub deploys).
+One deploy path only: `liara deploy` (or the console upload). If we later switch to Liara's GitHub integration, stop using `liara deploy`.
 
 ## How production runs
 
-`next.config.ts` sets `output: "standalone"` (Liara's documented setting; `"modifyConfig": false` stops Liara from editing the config). After `next build`, `scripts/prepare-standalone.mjs` copies `public/` and `.next/static/` into `.next/standalone/`, and `npm start` (`scripts/start.mjs`) runs `.next/standalone/server.js` on `0.0.0.0:$PORT`. Pages that read API data at request time call `connection()`, so the build itself never needs `API_URL`.
+`next.config.ts` sets `output: "standalone"`. The `Dockerfile` installs packages, runs `npm run build` (whose `postbuild` step, `scripts/prepare-standalone.mjs`, copies `public/` and `.next/static/` into `.next/standalone/`), then copies only `.next/standalone` into a small image that runs `node server.js` on `0.0.0.0:3000` as the unprivileged `node` user. Locally, `npm start` (`scripts/start.mjs`) runs the same standalone server. Pages that read API data at request time call `connection()`, so the build itself never needs `API_URL`.
+
+Media (posters, videos, case images) lives in Liara object storage, not in `public/`: use `mediaUrl(key)` from `lib/media.ts` (`MEDIA_BASE_URL`), and `next/image` accepts `*.liara.space` hosts.
