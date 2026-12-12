@@ -3,7 +3,7 @@
 > **Purpose:** the design system and UX rules for roiyan.com and every Roiyan visual (social, PDFs, decks, client reports).
 > **Read when:** designing or coding any page/component, writing UI copy, producing social or PDF assets, briefing a designer or AI video tool.
 > **Status:** rules approved Oct 5 2026; brand basics fixed by D-077 (Vazirmatn, #0F5C5A, #E8962E); derived tokens in §3 are [Draft]; rich media allowed under a performance budget (D-086).
-> **Updated:** 2026-10-14 (22 Mehr 1405) — tokens filled from D-077; §5 rule 2 replaced (D-086); §11 motion, 3D & video added
+> **Updated:** 2026-12-12 (21 Azar 1405) — §12 visual direction «دفتر گزارش» (Ledger) chosen (proposed D-099) · 2026-10-22 — §13 expressive effects (D-095), pill buttons · 2026-10-14 (22 Mehr 1405) — tokens filled from D-077; §5 rule 2 replaced (D-086); §11 motion, 3D & video added
 
 ## 1 · Brand foundation
 
