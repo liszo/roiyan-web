@@ -1,0 +1,101 @@
+/* Wizard (kit #09–#12): screen changes, option-card selection, insight card. Conversion screen rules
+   (DESIGN.md §13.2 rule 6): effects only answer the visitor; nothing delays a tap. */
+
+/* A new screen slides in from the side it comes from (RTL: next comes from the left/end). */
+.wz-screen {
+  animation: wz-in-next 0.32s var(--ease-out) both;
+}
+.wz-screen[data-dir="back"] {
+  animation-name: wz-in-back;
+}
+@keyframes wz-in-next {
+  from {
+    opacity: 0;
+    transform: translateX(-16px);
+  }
+}
+@keyframes wz-in-back {
+  from {
+    opacity: 0;
+    transform: translateX(16px);
+  }
+}
+
+/* Option card: press sinks (≥ 120 ms visible), the check mark pops in on selection. */
+.wz-option {
+  transition:
+    background-color 0.15s,
+    border-color 0.15s,
+    box-shadow 0.15s,
+    transform 0.12s var(--ease-press);
+  box-shadow: 0 1px 0 color-mix(in srgb, var(--brand-dark) 6%, transparent);
+}
+.wz-option:active {
+  transform: scale(0.985);
+}
+.wz-option:has(:checked) {
+  box-shadow: 0 0 0 1px var(--brand);
+}
+.wz-option:has(:checked) .wz-check svg {
+  animation: wz-pop 0.28s var(--ease-press) both;
+}
+@keyframes wz-pop {
+  from {
+    transform: scale(0.3);
+    opacity: 0;
+  }
+}
+
+/* Progress bar fill moves with the step. */
+.wz-progress > span {
+  transition: inline-size 0.4s var(--ease-out);
+}
+
+/* Insight card: the sentence settles in, the side rule draws downward. */
+.wz-insight-rule {
+  transform-origin: top;
+  animation: wz-rule 0.7s var(--ease-out) 0.15s both;
+}
+@keyframes wz-rule {
+  from {
+    transform: scaleY(0);
+  }
+}
+
+/* "Building your plan": a conic scan around the card while the API works (§13.1 conic border = waiting). */
+.wz-building {
+  position: relative;
+  isolation: isolate;
+}
+.wz-building::before {
+  content: "";
+  position: absolute;
+  inset: -2px;
+  z-index: -1;
+  border-radius: 14px;
+  background: conic-gradient(from var(--wz-angle, 0deg), transparent 0 70%, var(--brand) 85%, transparent 100%);
+  animation: wz-spin 1.6s linear infinite;
+}
+@property --wz-angle {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+@keyframes wz-spin {
+  to {
+    --wz-angle: 360deg;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wz-screen,
+  .wz-option:has(:checked) .wz-check svg,
+  .wz-insight-rule,
+  .wz-building::before {
+    animation: none;
+  }
+  .wz-option,
+  .wz-progress > span {
+    transition: none;
+  }
+}

@@ -1,0 +1,85 @@
+/* Plan page (kit #14–#16). Totals change in place; switches are pills (DESIGN.md §3 radius). */
+
+.pl-switch {
+  transition: background-color 0.18s;
+}
+.pl-switch > span {
+  transition: transform 0.22s var(--ease-press);
+}
+[aria-checked="true"] > .pl-switch > span {
+  transform: translateX(calc(-1 * (var(--track) - var(--knob) - 6px)));
+}
+
+/* An item switched off steps back without disappearing. */
+.pl-row[data-off] .pl-row-body {
+  opacity: 0.55;
+}
+.pl-row-body {
+  transition: opacity 0.2s;
+}
+
+/* A total that just changed flashes its tint once. */
+.pl-total[data-changed] {
+  animation: pl-changed 0.7s var(--ease-out);
+}
+@keyframes pl-changed {
+  0% {
+    background-color: color-mix(in srgb, var(--brand) 14%, transparent);
+  }
+  100% {
+    background-color: transparent;
+  }
+}
+
+.pl-reason {
+  animation: pl-reason-in 0.2s var(--ease-out) both;
+}
+@keyframes pl-reason-in {
+  from {
+    opacity: 0;
+    transform: translateY(-3px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pl-switch,
+  .pl-switch > span,
+  .pl-row-body {
+    transition: none;
+  }
+  .pl-total[data-changed],
+  .pl-reason {
+    animation: none;
+  }
+}
+
+/* Print = «دانلود پلن» (DESIGN.md §9): the plan as an A4 document, no controls. */
+@media print {
+  @page {
+    size: A4;
+    margin: 14mm;
+  }
+  html,
+  body {
+    background: #fff !important;
+  }
+  .pl-no-print,
+  header,
+  footer {
+    display: none !important;
+  }
+  .pl-print-only {
+    display: block !important;
+  }
+  .pl-row,
+  .pl-block,
+  figure {
+    break-inside: avoid;
+  }
+  .pl-row[data-off] {
+    display: none;
+  }
+  main {
+    padding: 0 !important;
+  }
+}

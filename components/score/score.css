@@ -1,0 +1,84 @@
+/* Score card (kit #13 · DESIGN.md §12 rule 6): bars fill from the start side (right) one by one (scan),
+   the weakest pillar is flagged (leak), the number counts up (result). Plays once; reduced motion → end state. */
+
+/* The number counts up with a registered integer printed in Persian digits. Without @property the
+   value simply shows its final number (no flash, no JS). */
+@property --score {
+  syntax: "<integer>";
+  inherits: true;
+  initial-value: 0;
+}
+
+.sc-num {
+  counter-reset: score var(--score);
+  animation: sc-count 1.2s cubic-bezier(0.2, 0.7, 0.2, 1) 0.5s both;
+}
+
+.sc-num::after {
+  content: counter(score, persian);
+}
+
+@keyframes sc-count {
+  from {
+    --score: 0;
+  }
+}
+
+.sc-bar {
+  transform-origin: right center;
+  animation: sc-fill 0.6s var(--ease-out) both;
+  animation-delay: calc(0.3s + var(--i, 0) * 0.12s);
+}
+
+@keyframes sc-fill {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+.sc-flag {
+  animation: sc-flag-in 0.45s var(--ease-out) 1.2s both;
+}
+
+@keyframes sc-flag-in {
+  from {
+    opacity: 0;
+    transform: translateY(2px);
+  }
+}
+
+/* Weakest pillar: one soft teal ring pulse when it is flagged — the "leak" point (DESIGN.md §13.1 glow, once). */
+.sc-leak-row {
+  border-radius: 10px;
+  animation: sc-leak 1.2s var(--ease-out) 1.2s both;
+}
+
+@keyframes sc-leak {
+  0% {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--action-dark) 0%, transparent);
+  }
+  40% {
+    box-shadow: 0 0 0 6px color-mix(in srgb, var(--action-dark) 18%, transparent);
+  }
+  100% {
+    box-shadow: 0 0 0 10px color-mix(in srgb, var(--action-dark) 0%, transparent);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sc-num,
+  .sc-bar,
+  .sc-flag,
+  .sc-leak-row {
+    animation: none;
+  }
+}
+
+@media print {
+  .sc-num,
+  .sc-bar,
+  .sc-flag,
+  .sc-leak-row {
+    animation: none;
+  }
+}

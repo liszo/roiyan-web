@@ -1,0 +1,60 @@
+/* Ledger direction (DESIGN.md §12): page-level CSS that Tailwind utilities can't express. */
+
+/* Mobile sticky bar (DESIGN.md §5.3): slides in once the hero has scrolled away.
+   Browsers without scroll timelines show it from the start. */
+@supports (animation-timeline: scroll()) {
+  .site-sticky[data-after-hero] {
+    animation: site-sticky-in linear both;
+    animation-timeline: scroll(root);
+    animation-range: 55vh 75vh;
+  }
+}
+
+@keyframes site-sticky-in {
+  from {
+    opacity: 0;
+    transform: translateY(100%);
+    visibility: hidden;
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+    visibility: visible;
+  }
+}
+
+@keyframes site-fade-in {
+  from {
+    opacity: 0;
+    visibility: hidden;
+  }
+  to {
+    opacity: 1;
+    visibility: visible;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .site-sticky[data-after-hero] {
+    animation-name: site-fade-in;
+  }
+}
+
+/* FAQ: the «+» turns into «−» when open; the answer fades in. */
+.site-faq summary::-webkit-details-marker {
+  display: none;
+}
+.site-faq[open] .site-faq-answer {
+  animation: site-faq-in 0.25s var(--ease-out) both;
+}
+@keyframes site-faq-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .site-faq[open] .site-faq-answer {
+    animation: none;
+  }
+}

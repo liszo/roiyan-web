@@ -132,6 +132,22 @@ Rich media is allowed to make the site memorable — but it must **explain somet
 | Honesty | Animated numbers are real numbers or clearly labelled examples; no fake live counters |
 | Licences | Only our own models/footage or free-for-commercial assets with the licence saved; no Shadertoy code (non-commercial licence by default) |
 
+## 12 · Visual direction: «دفتر گزارش» · Ledger (chosen 2026-12-12)
+
+The site reads like a careful consultant's report: numbered, ruled, exact. Calm white pages, one dark brand band per page for the rules that matter, big bold numbers with tiny labels. Built on the §3 tokens; nothing new.
+
+1. **Type scale (px, mobile / desktop):** h1 28 / 40 (700, line-height 1.65) · h2 22 / 28 (700, 1.7) · h3 18 (700) · body 16 / 17 (400, 1.85) · small 14 (never smaller for reading text; 12–13 only for tags) · score 64 / 80 (900) · other figures 36–48 (900). Labels under figures 14, muted.
+2. **Section shell:** each section has a numbered label «۰۲ · روش کار» with a 2 px top rule; on desktop it sits in a 200 px side column (sticky), on mobile above the heading. Section padding 48 / 72; content width 1120; reading width ≈ 680.
+3. **Ruled rows instead of card grids:** lists are rows separated by 1 px `--color-border` rules, each with a small brand index number («۰۱»). Table headers get a 2 px ink rule. No icon-card grids.
+4. **Cards only for records:** the score card, plan blocks, the phone gate and the booking form are cards — `--color-surface`, 1 px border, 12 px radius, no shadow at rest. Page background on app screens (wizard, plan, booking) is `--color-bg`; marketing pages are `--color-surface`.
+5. **Numbers:** bold 900, tabular, Persian digits, unit in a smaller muted run after the number («۷۲ ساعت»). Money always via `lib/money.ts`; ranges «۲۰ تا ۲۴ میلیون…» never wider than ±20 % in copy.
+6. **Score display:** one big number + six pillar bars (8 px, pill ends, track `#eef2f1`); bars fill from the start side (right) one by one; the weakest pillar is flagged with a «ضعیف‌ترین بخش» tag and its bar in `--color-action-dark` — the only warm colour outside the primary action.
+7. **Dark band:** at most one `--color-brand-dark` band per page (pay-for-results rules on home; the final CTA may be a second only at the very end). White text at 80–100 %, rules at white 15–20 %.
+8. **Buttons:** only the kit (`components/ui/button.tsx`): one `action` pill per screen-height, `ghost` / `brand` for secondary, `hero` / `ghost-night` on the dark band. Mobile sticky bar for the one primary action.
+9. **Images:** none decorative. Real UI (the score card, the plan) is the hero visual, always labelled «نمونه» when illustrative. Founders' photos only when real and approved.
+10. **Motion:** CSS only on conversion screens: bars fill → weakest flagged → score counts up (plays once); option cards confirm with a check; totals update in place. `prefers-reduced-motion` → final state.
+11. **Never:** gradients behind text, stock photos, icon grids, countdowns, fake numbers, more than one signature effect (§13) per screen-height.
+
 ## 13 · Expressive effects: glass, glow, gradients, light (D-095)
 
 Glass, glow, gradients, animated borders, liquid fills and particle bursts are **allowed and wanted**. They look "AI-made" only in their default form: purple and blue, black backgrounds, the same effect on every element, endless loops with no meaning, grey glass with nothing behind it. Roiyan uses them with **our palette, our story and a budget**, so they look like ours.

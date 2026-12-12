@@ -6,6 +6,9 @@ import { Button, type ButtonProps, type ButtonVariant } from "@/components/ui/bu
 import { IconButton } from "@/components/ui/icon-button";
 import { TextLink } from "@/components/ui/text-link";
 import { toFarsiDigits } from "@/lib/farsiNumerals";
+import { ScoreCard } from "@/components/score/ScoreCard";
+import { sampleDiagnosis } from "@/lib/copy/home";
+import { RecordsDemo } from "./_parts/RecordsDemo";
 import { RunDemo } from "./_parts/RunDemo";
 
 // /kit — every kit component with every state (guide 24 step 5). Internal, not indexed.
@@ -190,8 +193,8 @@ export default function KitPage() {
             <span aria-hidden className="self-center text-muted-foreground">
               ·
             </span>
-            <TextLink href="/kit/directions" arrow={false}>
-              جهت‌های بصری
+            <TextLink href="#records" arrow={false}>
+              ویزارد، امتیاز و پلن
             </TextLink>
           </nav>
         </header>
@@ -381,6 +384,24 @@ export default function KitPage() {
                 { value: "b", label: "۱۰ تا ۳۰ میلیون تومان" },
                 { value: "c", label: "۳۰ تا ۸۰ میلیون تومان", disabled: true },
               ]}
+            />
+          </div>
+        </KitSection>
+
+        <KitSection
+          id="records"
+          title="ویزارد، امتیاز و پلن"
+          note="کارت گزینه (#۱۰)، کلید پلن (#۱۴) و کارت امتیاز (#۱۳) با داده‌های نمونهٔ برچسب‌دار. صفحه‌های واقعی: /tashkhis، /plan/[code]، /rezerv."
+        >
+          <RecordsDemo />
+          <div className="max-w-[520px]">
+            <ScoreCard
+              label="امتیاز سلامت کسب‌وکار"
+              value={sampleDiagnosis.score}
+              scale="از ۱۰۰"
+              pillars={[...sampleDiagnosis.pillars]}
+              weakestCode={sampleDiagnosis.weakest}
+              sample={{ tag: sampleDiagnosis.label, business: sampleDiagnosis.business }}
             />
           </div>
         </KitSection>

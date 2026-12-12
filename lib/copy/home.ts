@@ -1,7 +1,6 @@
-// Home copy for the three direction previews — verbatim from content/home.md (draft deck).
+// Home page copy — verbatim from content/home.md (draft deck; founders approve the headline, D-083).
+// Static strings live here until next-intl (messages/fa.json) is added; prices never live here (CLAUDE.md rule 4).
 import { cacheLife } from "next/cache";
-
-// Kit-only: the real home page will read static strings from messages/fa.json and prices from the API.
 
 const monthFormatter = new Intl.DateTimeFormat("fa-IR-u-ca-persian", {
   month: "long",
@@ -72,7 +71,7 @@ export const results = {
       title: "فقط داخل سیستمی که هر دو می‌بینیم.",
       text: "سرنخی که شماره‌اش با پیامک تأیید شده، یا نوبتی که در سیستم نوبت‌دهی ثبت و با پیامک تأیید شده، شمرده می‌شود. فروشی که تلفنی یا حضوری بسته شود در شمارش ما نیست.",
     },
-    { title: "۷۲ ساعت وقت اعتراض.", text: "هر نتیجه را در این مدت می‌توانید به چالش بکشید؛ بعد از آن شمرده می‌شود." },
+    { title: "۷۲ ساعت وقت اعتراض.", text: "به هر نتیجه در این مدت می‌توانید اعتراض کنید؛ بعد از آن شمرده می‌شود." },
     { title: "سهمی از فروش شما نمی‌گیریم.", text: "فقط سرنخ و نوبت را قیمت می‌گذاریم." },
   ],
   paymentTitle: "قاعده‌های پرداخت",
@@ -132,7 +131,7 @@ export const faq = {
     },
     {
       q: "سازمان هستیم؛ چه فرقی دارد؟",
-      a: "روند همان است. جز تشخیص، قیمت‌ها پس از تشخیص و به‌صورت بازه تعیین می‌شود، و قرارداد رسمی بعد از تشخیص تنظیم می‌شود.",
+      a: "روند همان است. جز خودِ تشخیص، قیمت‌ها پس از آن و به‌صورت بازه تعیین می‌شود، و قرارداد رسمی بعد از تشخیص تنظیم می‌شود.",
     },
   ],
 };
@@ -151,21 +150,15 @@ export const sampleDiagnosis = {
   business: "کلینیک دندان‌پزشکی",
   score: 62,
   pillars: [
-    { name: "تحلیل رشد", value: 70, state: "ok" },
-    { name: "سیستم‌سازی", value: 58, state: "ok" },
-    { name: "اتوماسیون", value: 31, state: "leak" },
-    { name: "راهکارهای دیجیتال", value: 72, state: "ok" },
-    { name: "مارکتینگ", value: 64, state: "ok" },
-    { name: "دیده‌شدن و برند", value: 76, state: "ok" },
+    { code: "GA", name: "تحلیل رشد", score: 70 },
+    { code: "SY", name: "سیستم‌سازی", score: 58 },
+    { code: "AU", name: "اتوماسیون", score: 31 },
+    { code: "DS", name: "راهکارهای دیجیتال", score: 72 },
+    { code: "PM", name: "مارکتینگ", score: 64 },
+    { code: "VB", name: "دیده‌شدن و برند", score: 76 },
   ],
+  weakest: "AU",
   leak: "تماس‌ها و پیام‌های بعد از ساعت کاری بی‌پاسخ می‌مانند",
   fix: "پاسخ خودکار پیامکی و ثبت نوبت در سیستم",
 } as const;
 
-/** Customer path for the leak-map diagram, in reading order (right → left). */
-export const samplePath = [
-  { name: "دیده‌شدن", state: "ok" },
-  { name: "تماس و پیام", state: "leak" },
-  { name: "نوبت", state: "ok" },
-  { name: "بازگشت", state: "ok" },
-] as const;

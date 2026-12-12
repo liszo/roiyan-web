@@ -2,7 +2,7 @@
 
 > **Purpose:** instructions for Claude (Claude Code or chat) when working on the roiyan.com **front-end** code. Copy this file to the `roiyan-web` repo root as `CLAUDE.md` (and `22_DESIGN.md` as `DESIGN.md`). The back end (`roiyan-api`, NestJS) has its own CLAUDE.md in that repo; architecture in `21_TECH_ARCHITECTURE.md`.
 > **Read when:** before writing, reviewing or debugging any roiyan.com front-end code.
-> **Updated:** 2026-12-12 (21 Azar 1405) — Liara Docker app (Dockerfile), media from object storage; connected to roiyan-api (generated types, revalidate webhook, env template), Next.js 16.5.1; 2026-10-21 (29 Mehr 1405) — Liara deploy setup (standalone output, `liara.json`, `.liaraignore`, pre-launch noindex); 2026-10-14: WordPress removed; the front end talks only to our NestJS API (D-090…D-093); fresh Next.js 16 project (D-088); everything on Liara (D-087); rich media under a budget (D-086); brand fixed (D-077)
+> **Updated:** 2026-12-12 (21 Azar 1405) — real pages: home `/`, wizard `/tashkhis`, plan `/plan/[code]`, booking `/rezerv` in the Ledger direction (DESIGN.md §12); direction previews removed; Liara Docker app (Dockerfile), media from object storage; connected to roiyan-api (generated types, revalidate webhook, env template), Next.js 16.5.1; 2026-10-21 (29 Mehr 1405) — Liara deploy setup (standalone output, `liara.json`, `.liaraignore`, pre-launch noindex); 2026-10-14: WordPress removed; the front end talks only to our NestJS API (D-090…D-093); fresh Next.js 16 project (D-088); everything on Liara (D-087); rich media under a budget (D-086); brand fixed (D-077)
 
 ## What this project is
 
@@ -43,14 +43,19 @@ npm run api:types    # regenerate lib/api/schema.d.ts from the API's OpenAPI (af
 | `components/ui/*` | shadcn/ui components (RTL) — our code, edit freely |
 | `components/sections/*` | Page sections (hero, pillars, pay-for-results explainer, FAQ, CTA…) |
 | `components/effects/*` | Heavy visuals (Three.js, GSAP scroll scenes, video) — client components loaded with `next/dynamic` |
-| `components/wizard/*`, `app/tashkhis` | Wizard (9 screens) |
-| `components/plan/*`, `app/plan/[code]` | Plan page (renders what the API calculated) |
-| `components/booking/*`, `app/rezerv` | Booking flow |
+| `lib/wizard/flow.ts` | Every wizard screen, option label and answer code per group/role (labels: `content/wizard.md`, codes: roiyan-api `docs/ENGINE.md` §1) — pure data, no fetches |
+| `components/wizard/*`, `app/tashkhis` | Wizard: `Wizard.tsx` (flow, back keeps answers, background save per screen), `OptionCards`, `WizardShell`, `PhoneGate` (OTP); session id in the httpOnly cookie `roiyan_wizard` |
+| `components/plan/*`, `app/plan/[code]` | Plan page: score card, four blocks, switches with API-computed totals (`POST /quote`), locks, sticky totals bar, print = «دانلود پلن» |
+| `lib/plan/format.ts` | Price, total and score wording for the plan page (content/plan.md §2, §5, §8) |
+| `components/booking/*`, `app/rezerv` | Booking: day → time (24/7, grouped by part of day) → phone (from a plan) or phone + SMS code |
+| `components/score/ScoreCard.tsx` | Score card (kit #13): big number, six bars, weakest flagged; CSS-only count-up |
+| `components/site/*` | Ledger section shell, header, footer, FAQ, sticky bar (DESIGN.md §12) |
+| `lib/copy/home.ts` | Home copy from `content/home.md` (until next-intl) |
 | `app/panel/*` | Founders' admin panel (staff OTP login; leads, plans, prices) — not indexed |
 | `app/api/revalidate/route.ts` | Webhook the API calls when catalog/prices change (secret-checked) |
-| `messages/fa.json` | All static UI strings (next-intl) |
+| `messages/fa.json` | [Planned] static UI strings with next-intl — not installed yet; copy lives in `lib/copy/*` and `lib/wizard/flow.ts` |
 | `proxy.ts` | Next.js 16 name for the old `middleware.ts` (protects `/panel`) |
-| `liara.json`, `Dockerfile`, `.dockerignore` | Liara **Docker** app `roiyanfrontend`, port 3000, built in Iran through Liara's Docker Hub and npm mirrors; runs `.next/standalone/server.js` as user `node` |
+| `liara.json`, `Dockerfile`, `.dockerignore` | Liara **Docker** app `roiyanfrontend`, port 3000, built in Liara's Germany location through its Docker Hub and npm mirrors; runs `.next/standalone/server.js` as user `node` |
 | `lib/media.ts` | `mediaUrl(key)` → file in Liara object storage (`MEDIA_BASE_URL`) |
 | `.liaraignore` | What `liara deploy` must not upload (replaces `.gitignore` for Liara — keep both in sync) |
 | `scripts/prepare-standalone.mjs`, `scripts/start.mjs` | `postbuild` copies static files into `.next/standalone`; `npm start` runs the standalone server on `0.0.0.0:$PORT` |

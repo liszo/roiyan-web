@@ -3,7 +3,7 @@ import createClient from "openapi-fetch";
 import { cacheLife, cacheTag } from "next/cache";
 import { headers } from "next/headers";
 import type { paths } from "@/lib/api/schema";
-import type { ApiError, Pillar, PlanView, Service } from "@/lib/api/types";
+import type { ApiError, BookingSlots, Pillar, PlanView, Service, WizardConfig, WizardSession } from "@/lib/api/types";
 
 // The only way this app reaches data (CLAUDE.md rule 1). Server-side only: the internal key
 // never reaches the browser (rule 2–3). Paths and types come from roiyan-api's OpenAPI.
@@ -67,5 +67,32 @@ export async function getPlan(code: string): Promise<PlanView | null> {
   const { data, response } = await apiClient().GET("/v1/plans/{code}", { params: { path: { code } } });
   if (response.status === 404 || response.status === 400) return null;
   if (!data) throw new Error("Could not load the plan from the API.");
+  return data;
+}
+
+// ─── Wizard ───
+
+/** Role defaults, budget bands and the OTP timer (settings in the API). Cached like the catalog. */
+export async function getWizardConfig(): Promise<WizardConfig> {
+  "use cache";
+  cacheTag("catalog");
+  cacheLife("hours");
+  const { data, error } = await apiClient().GET("/v1/wizard/config");
+  if (error || !data) throw new Error("Could not load the wizard settings from the API.");
+  return data;
+}
+
+/** An unfinished wizard session (to resume after a refresh). null when unknown or already completed. */
+export async function getWizardSession(id: string): Promise<WizardSession | null> {
+  const { data } = await apiClient().GET("/v1/wizard/sessions/{id}", { params: { path: { id } } });
+  if (!data || data.completed) return null;
+  return data;
+}
+
+// ─── Booking: never cached (slots change every minute) ───
+
+export async function getBookingSlots(): Promise<BookingSlots> {
+  const { data, error } = await apiClient().GET("/v1/bookings/slots");
+  if (error || !data) throw new Error("Could not load booking slots from the API.");
   return data;
 }
