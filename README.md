@@ -44,7 +44,7 @@ The site runs as a **Docker** app on Liara, in the same private network (`roiyan
 
 Changing environment variables needs only a restart (Liara restarts on save), not a new build: they are read when the container starts. roiyan-api calls `/api/revalidate` after a price change in `/panel`, so catalog pages refresh by themselves.
 
-**If the build fails** while pulling the base image or packages, check Liara's mirror status; as a fallback set `"location": "germany"` under `"build"` in `liara.json`.
+**If the build fails** while pulling the base image or packages, check Liara's mirror status; builds run in Germany (`"location": "germany"` in `liara.json`). On "unknown parent image ID", deploy once with `liara deploy --no-cache`.
 
 **Launch day (`42_PROJECTS.md` Phase 3):** remove the pre-launch `noindex` (in `app/layout.tsx` and `app/robots.ts`), then Liara app → Domains → add `roiyan.com` and `www.roiyan.com` and copy the DNS records Liara shows to the DNS provider.
 

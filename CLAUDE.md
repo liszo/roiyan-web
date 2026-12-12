@@ -109,7 +109,7 @@ npm run api:types    # regenerate lib/api/schema.d.ts from the API's OpenAPI (af
 ## Infra gotchas
 
 - **One deploy path:** Liara only (CLI `liara deploy` or Liara's GitHub integration — pick one, never both).
-- Liara builds the `Dockerfile` (`npm ci` → `npm run build`): commit `package-lock.json` and pin versions. If pulling the base image or packages fails from the Iran build location, set `"build": { "location": "germany" }` in `liara.json`.
+- Liara builds the `Dockerfile` (`npm ci` → `npm run build`): commit `package-lock.json` and pin versions. Builds run in Liara's Germany location (`"build": { "location": "germany" }` in `liara.json`); keep one location — switching between Iran and Germany can break Liara's build cache ("unknown parent image ID"), fixed by `liara deploy --no-cache`.
 - Keep `output: "standalone"` in `next.config.ts`: the Docker image runs only `.next/standalone`. After adding files the server needs at runtime (outside `public/` and `.next/static`), check `docker build` still works.
 - The app runs as a Liara Docker app in private network `roiyan`: `API_URL=http://roiyanbackend:3000` (the API's app name as host).
 - The build must not depend on runtime env vars: anything that reads the API at request time goes inside `<Suspense>` and calls `await connection()` (or uses `"use cache"` with revalidation). Env vars set in Liara are read when the app starts — changing them needs a restart, not a redeploy.
