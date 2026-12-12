@@ -22,9 +22,9 @@ async function SampleData() {
           </li>
         ))}
       </ol>
-      {sample && (
+      {sample?.oneTime?.min != null && (
         <p className="leading-8">
-          {sample.nameFa}: {formatTomanWithUnit(sample.oneTimePriceToman)}
+          {sample.nameFa}: {formatTomanWithUnit(sample.oneTime.min)}
         </p>
       )}
     </>

@@ -2,42 +2,47 @@
 // the API. Delete this file before launch (CLAUDE.md, "Infra gotchas").
 import type { Pillar, Service } from "@/lib/api/types";
 
+const pillar = (code: string, nameFa: string, nameEn: string, sortOrder: number): Pillar => ({
+  code,
+  nameFa,
+  nameEn,
+  slug: code.toLowerCase(),
+  sortOrder,
+  icon: null,
+  introFa: null,
+});
+
 export const mockPillars: Pillar[] = [
-  { code: "GA", nameFa: "تحلیل رشد" }, // SAMPLE
-  { code: "SY", nameFa: "سیستم‌سازی" }, // SAMPLE
-  { code: "AU", nameFa: "اتوماسیون و هوش مصنوعی" }, // SAMPLE
-  { code: "DS", nameFa: "راهکارهای دیجیتال" }, // SAMPLE
-  { code: "PM", nameFa: "مارکتینگ نتیجه‌محور" }, // SAMPLE
-  { code: "VB", nameFa: "دیده‌شدن و برند" }, // SAMPLE
+  pillar("GA", "تحلیل رشد", "Growth Analysis", 1), // SAMPLE
+  pillar("SY", "سیستم‌سازی", "Systematization", 2), // SAMPLE
+  pillar("AU", "اتوماسیون و هوش مصنوعی", "Automation & AI", 3), // SAMPLE
+  pillar("DS", "راهکارهای دیجیتال", "Digital Solutions", 4), // SAMPLE
+  pillar("PM", "مارکتینگ نتیجه‌محور", "Performance Marketing", 5), // SAMPLE
+  pillar("VB", "دیده‌شدن و برند", "Visibility & Brand", 6), // SAMPLE
 ];
 
+const service = (code: string, pillarCode: string, nameFa: string, oneTime: number | null, monthly: number | null): Service => ({
+  code,
+  pillarCode,
+  nameFa,
+  nameEn: nameFa,
+  resultLineFa: null,
+  model: monthly && !oneTime ? "M" : "F",
+  oneTime: oneTime === null ? null : { min: oneTime, max: oneTime },
+  monthly: monthly === null ? null : { min: monthly, max: monthly },
+  billingPeriod: "month",
+  groupPrices: [],
+  unitFa: null,
+  priceNoteFa: null,
+  minTermMonths: null,
+  outcomeUnits: [],
+  groups: ["G1", "G2", "G3", "G4"],
+  partnerDelivered: false,
+});
+
 export const mockServices: Service[] = [
-  {
-    code: "SAMPLE-GA-1", // SAMPLE
-    pillarCode: "GA", // SAMPLE
-    nameFa: "تشخیص و نقشه رشد", // SAMPLE
-    oneTimePriceToman: 10_000_000, // SAMPLE
-    monthlyPriceToman: null, // SAMPLE
-  },
-  {
-    code: "SAMPLE-SY-1", // SAMPLE
-    pillarCode: "SY", // SAMPLE
-    nameFa: "راه‌اندازی سیستم فروش", // SAMPLE
-    oneTimePriceToman: 20_000_000, // SAMPLE
-    monthlyPriceToman: 5_000_000, // SAMPLE
-  },
-  {
-    code: "SAMPLE-AU-1", // SAMPLE
-    pillarCode: "AU", // SAMPLE
-    nameFa: "اتوماسیون پیگیری مشتری", // SAMPLE
-    oneTimePriceToman: 15_000_000, // SAMPLE
-    monthlyPriceToman: 3_000_000, // SAMPLE
-  },
-  {
-    code: "SAMPLE-VB-1", // SAMPLE
-    pillarCode: "VB", // SAMPLE
-    nameFa: "بازطراحی هویت برند", // SAMPLE
-    oneTimePriceToman: 25_000_000, // SAMPLE
-    monthlyPriceToman: null, // SAMPLE
-  },
+  service("SAMPLE-GA-1", "GA", "تشخیص و نقشه رشد", 10_000_000, null), // SAMPLE
+  service("SAMPLE-SY-1", "SY", "راه‌اندازی سیستم فروش", 20_000_000, 5_000_000), // SAMPLE
+  service("SAMPLE-AU-1", "AU", "اتوماسیون پیگیری مشتری", 15_000_000, 3_000_000), // SAMPLE
+  service("SAMPLE-VB-1", "VB", "بازطراحی هویت برند", 25_000_000, null), // SAMPLE
 ];
