@@ -23,9 +23,11 @@ export default function PlanPage({ params }: PageProps<"/plan/[code]">) {
   return (
     <div className="min-h-dvh bg-bg">
       <SiteHeader tone="app" />
-      <Suspense fallback={<PlanSkeleton />}>
-        <PlanLoader params={params} />
-      </Suspense>
+      <main id="main">
+        <Suspense fallback={<PlanSkeleton />}>
+          <PlanLoader params={params} />
+        </Suspense>
+      </main>
     </div>
   );
 }

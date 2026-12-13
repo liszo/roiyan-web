@@ -3,7 +3,7 @@ import createClient from "openapi-fetch";
 import { cacheLife, cacheTag } from "next/cache";
 import { headers } from "next/headers";
 import type { paths } from "@/lib/api/schema";
-import type { ApiError, BookingSlots, Pillar, PlanView, Service, WizardConfig, WizardSession } from "@/lib/api/types";
+import type { ApiError, BookingSlots, Bundle, OutcomeUnit, Pillar, PlanView, Service, WizardConfig, WizardSession } from "@/lib/api/types";
 
 // The only way this app reaches data (CLAUDE.md rule 1). Server-side only: the internal key
 // never reaches the browser (rule 2–3). Paths and types come from roiyan-api's OpenAPI.
@@ -58,6 +58,37 @@ export async function getServices(group?: "G1" | "G2" | "G3" | "G4"): Promise<Se
   if (isMockApi()) return (await import("@/lib/api/mock")).mockServices;
   const { data, error } = await apiClient().GET("/v1/catalog/services", { params: { query: { group } } });
   if (error || !data) throw new Error("Could not load services from the API.");
+  return data;
+}
+
+/** One service by code (GA1…VB9); null when the code doesn't exist. */
+export async function getService(code: string): Promise<Service | null> {
+  "use cache";
+  cacheTag("catalog");
+  cacheLife("hours");
+  if (isMockApi()) return (await import("@/lib/api/mock")).mockServices.find((s) => s.code === code) ?? null;
+  const { data, response } = await apiClient().GET("/v1/catalog/services/{code}", { params: { path: { code } } });
+  if (response.status === 404 || response.status === 400) return null;
+  if (!data) throw new Error("Could not load the service from the API.");
+  return data;
+}
+
+/** Outcome units (U1–U8) with base and per-result ranges; disabled units (U7) are not returned by the API. */
+export async function getUnits(): Promise<OutcomeUnit[]> {
+  "use cache";
+  cacheTag("catalog");
+  cacheLife("hours");
+  const { data, error } = await apiClient().GET("/v1/catalog/units");
+  if (error || !data) throw new Error("Could not load outcome units from the API.");
+  return data;
+}
+
+export async function getBundles(): Promise<Bundle[]> {
+  "use cache";
+  cacheTag("catalog");
+  cacheLife("hours");
+  const { data, error } = await apiClient().GET("/v1/catalog/bundles");
+  if (error || !data) throw new Error("Could not load bundles from the API.");
   return data;
 }
 

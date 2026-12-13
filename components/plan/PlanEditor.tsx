@@ -3,7 +3,8 @@
 import * as React from "react";
 import { CalendarClock, Download, Lock } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { logPlanEvent, quotePlan } from "@/app/plan/[code]/actions";
+import { track } from "@/lib/analytics";
+import { logPlanEvent, quotePlan } from "@/app/(flow)/plan/[code]/actions";
 import { cn } from "@/lib/utils";
 import type { PlanItem, Totals } from "@/lib/api/types";
 import { blockCopy, blockOrder, exampleMonth, priceLines, totalShort, totalText } from "@/lib/plan/format";
@@ -37,6 +38,7 @@ export function PlanEditor({ code, items: initialItems, totals: initialTotals, s
 
   React.useEffect(() => {
     void logPlanEvent(code, "plan_viewed");
+    track("plan_viewed");
   }, [code]);
 
   const byService = React.useMemo(() => new Map(items.map((i) => [i.serviceCode, i])), [items]);
@@ -65,15 +67,20 @@ export function PlanEditor({ code, items: initialItems, totals: initialTotals, s
     setTotals(res.totals);
     setChanged((c) => c + 1);
     void logPlanEvent(code, "plan_toggled", { service: item.serviceCode, on });
+    track("toggle_changed", { service: item.serviceCode, on });
   }
 
   function download() {
     void logPlanEvent(code, "plan_pdf");
+    track("exit_clicked", { exit: "download" });
     window.print();
   }
 
   const bookHref = `/rezerv?plan=${encodeURIComponent(code)}`;
-  const onBook = () => void logPlanEvent(code, "exit_clicked", { exit: "book_call" });
+  const onBook = () => {
+    void logPlanEvent(code, "exit_clicked", { exit: "book_call" });
+    track("exit_clicked", { exit: "book_call" });
+  };
 
   const totalsBlock = (compact: boolean) => (
     <TotalsView totals={totals} startFirst={startFirst} compact={compact} changed={changed} pending={pending} />

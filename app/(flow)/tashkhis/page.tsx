@@ -4,6 +4,7 @@ import { cookies } from "next/headers";
 import { connection } from "next/server";
 import { Wizard } from "@/components/wizard/Wizard";
 import { getWizardConfig, getWizardSession } from "@/lib/api/client";
+import { decodeUtm, pickUtm, UTM_COOKIE } from "@/lib/utm";
 import { pathFor, type Answers, type Group, type StepId } from "@/lib/wizard/flow";
 
 // /tashkhis — the free diagnostic wizard (file 20 §3, guide 24 step 6.2).
@@ -28,11 +29,9 @@ async function WizardLoader({ searchParams }: { searchParams: PageProps<"/tashkh
   await connection();
   const [config, params, jar] = await Promise.all([getWizardConfig(), searchParams, cookies()]);
   const g = typeof params.g === "string" && GROUPS.includes(params.g as Group) ? (params.g as Group) : undefined;
-  const utm = Object.fromEntries(
-    Object.entries(params)
-      .filter(([k, v]) => k.startsWith("utm_") && typeof v === "string")
-      .map(([k, v]) => [k, String(v).slice(0, 200)]),
-  );
+  // utm_* on this URL, else the first-touch campaign kept by proxy.ts (lib/utm.ts).
+  const fromUrl = pickUtm(params);
+  const utm = Object.keys(fromUrl).length ? fromUrl : decodeUtm(jar.get(UTM_COOKIE)?.value);
 
   // Resume an unfinished session after a refresh (cookie set by the first save).
   const id = jar.get("roiyan_wizard")?.value;
@@ -40,8 +39,11 @@ async function WizardLoader({ searchParams }: { searchParams: PageProps<"/tashkh
   let answers: Answers = (session?.answers as Answers | undefined) ?? {};
   let step: StepId = "group";
 
+  // ?industry= (from /sanat pages) pre-selects screen 3; the visitor still sees and can change it.
+  const industry = typeof params.industry === "string" && /^[a-z_]{2,20}$/.test(params.industry) ? params.industry : undefined;
+
   if (g && g !== answers.group) {
-    answers = { group: g };
+    answers = { group: g, ...(industry && g !== "G4" ? { industry } : {}) };
     step = pathFor(g)[1];
   } else if (session && answers.group) {
     // Continue on the screen after the last one saved. lastScreen counts API screens (1–9);

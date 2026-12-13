@@ -22,3 +22,6 @@ content
 .claude
 .agents
 skills-lock.json
+
+/test-results/
+/playwright-report/

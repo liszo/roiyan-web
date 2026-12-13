@@ -30,3 +30,28 @@ export function formatJalali(value: string | Date): string {
 export function formatJalaliLong(value: string | Date): string {
   return jalaliLongFormatter.format(toDate(value));
 }
+
+const monthNameFormatter = new Intl.DateTimeFormat("fa-IR-u-ca-persian", { month: "long", timeZone: "Asia/Tehran" });
+const monthKeyFormatter = new Intl.DateTimeFormat("en-US-u-ca-persian-nu-latn", { year: "numeric", month: "numeric", timeZone: "Asia/Tehran" });
+
+/** Persian month name in Tehran time, e.g. «آذر». */
+export function persianMonthName(value: string | Date = new Date()): string {
+  return monthNameFormatter.format(toDate(value));
+}
+
+/**
+ * Last day of the current Jalali month (Tehran time), as a Date at Tehran noon on that day.
+ * Walks forward day by day with the browser/Node calendar, so Esfand in leap years (۳۰ days) is right.
+ * Used for «قیمت‌ها تا پایان {ماه} معتبر است» — the only urgency the site may show (file 11 §9).
+ */
+export function endOfCurrentJalaliMonth(from: string | Date = new Date()): Date {
+  const start = toDate(from);
+  const key = monthKeyFormatter.format(start);
+  let last = start;
+  for (let i = 1; i <= 32; i++) {
+    const next = new Date(start.getTime() + i * 86_400_000);
+    if (monthKeyFormatter.format(next) !== key) break;
+    last = next;
+  }
+  return last;
+}

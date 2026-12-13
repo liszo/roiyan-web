@@ -49,3 +49,6 @@ next-env.d.ts
 
 # copies made by the skills installer for other AI tools (Claude Code uses .claude/skills)
 /.agents/
+# Playwright
+/test-results/
+/playwright-report/

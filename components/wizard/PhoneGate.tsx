@@ -4,7 +4,8 @@ import * as React from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
-import { completeWizard, requestCode } from "@/app/tashkhis/actions";
+import { track } from "@/lib/analytics";
+import { completeWizard, requestCode } from "@/app/(flow)/tashkhis/actions";
 import { cn } from "@/lib/utils";
 import { toFarsiDigits } from "@/lib/farsiNumerals";
 import { digitsOnly, normalizeMobile } from "@/lib/phone";
@@ -105,6 +106,7 @@ export function PhoneGate({
       requestAnimationFrame(() => codeRef.current?.focus());
       return;
     }
+    track("phone_verified", { group: answers.group });
     router.push(`/plan/${res.planCode}`);
   }
 

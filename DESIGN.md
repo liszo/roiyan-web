@@ -146,7 +146,13 @@ The site reads like a careful consultant's report: numbered, ruled, exact. Calm 
 8. **Buttons:** only the kit (`components/ui/button.tsx`): one `action` pill per screen-height, `ghost` / `brand` for secondary, `hero` / `ghost-night` on the dark band. Mobile sticky bar for the one primary action.
 9. **Images:** none decorative. Real UI (the score card, the plan) is the hero visual, always labelled «نمونه» when illustrative. Founders' photos only when real and approved.
 10. **Motion:** CSS only on conversion screens: bars fill → weakest flagged → score counts up (plays once); option cards confirm with a check; totals update in place. `prefers-reduced-motion` → final state.
-11. **Never:** gradients behind text, stock photos, icon grids, countdowns, fake numbers, more than one signature effect (§13) per screen-height.
+11. **Never:** stock photos, countdowns, fake numbers, more than one signature effect (§13) per screen-height. On PAPER: no gradients behind text and no icon-card grids.
+12. **Hybrid amendment (2026-12-13, build pack «آزمایشگاه تشخیص»):** rules 1–11 govern PAPER pages and every conversion screen (wizard, phone gate, plan, booking, panel, service lists). Marketing pages add the NIGHT stage:
+    - NIGHT surface = `--color-night` with two soft teal aurora lights, a static grain and a luminous seam where it meets PAPER (`components/site/night.css`); white text on a solid or ≥ 80 % overlay; amber only for the primary action and «the leak».
+    - Page rhythm: NIGHT hero → PAPER sections (Ledger) → at most one NIGHT band mid-page (pay-for-results) → NIGHT closing CTA band → NIGHT footer.
+    - Signature moments: home hero 3D «leaky funnel scan» (poster first, tier-aware; the only Three.js scene on the site), the home scroll story (SVG funnel), the plan-ready reveal (score card), the CTA band scan line. Inner pages get a quiet NIGHT header with a scan line, never another 3D scene.
+    - Motif: scan → leak → fix → result; light sweeps travel right → left; amber marks the leak, teal everything else.
+    - Navbar: transparent over the NIGHT hero, teal glass after 24 px; the mega-menu lists the six pillars as problems.
 
 ## 13 · Expressive effects: glass, glow, gradients, light (D-095)
 

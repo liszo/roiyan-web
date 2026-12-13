@@ -2,7 +2,8 @@
 
 import * as React from "react";
 import { Button } from "@/components/ui/button";
-import { saveAnswers } from "@/app/tashkhis/actions";
+import { track } from "@/lib/analytics";
+import { saveAnswers } from "@/app/(flow)/tashkhis/actions";
 import {
   cleanForGroup,
   copy,
@@ -58,6 +59,11 @@ export function Wizard({
   function persist(at: StepId, a: Answers) {
     const first = !utmSent.current;
     utmSent.current = true;
+    if (first) track("wizard_started", { group: a.group });
+    track("screen_completed", { screen: screenOf[at], step: at, group: a.group });
+    if (at === "group") track("track_chosen", { group: a.group, track: a.group === "G2" ? "org" : "sb" });
+    if (at === "group") track("group_chosen", { group: a.group });
+    if (at === "role") track("role_chosen", { group: a.group, role: a.role });
     void saveAnswers(screenOf[at], a, first ? utm : undefined).then((r) => setSaveError(!r.ok));
   }
 

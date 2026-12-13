@@ -64,7 +64,7 @@ export function WizardShell({
         </div>
       </header>
 
-      <main className="mx-auto w-full max-w-[640px] flex-1 px-4 pb-36 pt-6">{children}</main>
+      <main id="main" className="mx-auto w-full max-w-[640px] flex-1 px-4 pb-36 pt-6">{children}</main>
 
       {footer && (
         <div className="fixed inset-x-0 bottom-0 z-20 border-t border-border bg-surface/95 backdrop-blur">

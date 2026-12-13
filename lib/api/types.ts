@@ -10,6 +10,7 @@ export type PillarCode = "GA" | "SY" | "AU" | "DS" | "PM" | "VB";
 export type Pillar = Schemas["Pillar"];
 export type Service = Schemas["Service"];
 export type OutcomeUnit = Schemas["OutcomeUnit"];
+export type Bundle = Schemas["Bundle"];
 /** Toman. `max: null` = "from min"; both null = priced after the diagnostic. */
 export type Money = Schemas["Money"];
 

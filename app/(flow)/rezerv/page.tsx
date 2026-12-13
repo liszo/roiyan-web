@@ -16,7 +16,7 @@ export default function RezervPage({ searchParams }: PageProps<"/rezerv">) {
   return (
     <div className="min-h-dvh bg-bg">
       <SiteHeader tone="app" />
-      <main className="mx-auto max-w-[720px] px-4 pt-6 md:pt-10">
+      <main id="main" className="mx-auto max-w-[720px] px-4 pt-6 md:pt-10">
         <h1 className="text-[28px] font-bold leading-[1.6] text-ink md:text-[36px]">رزرو تماس</h1>
         <p className="mt-2 max-w-[560px] text-base leading-[1.85] text-muted-foreground">
           یک زمان انتخاب کنید؛ یکی از بنیان‌گذاران در همان ساعت با شما تماس می‌گیرد و پلن را با هم مرور می‌کنید.

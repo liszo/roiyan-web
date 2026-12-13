@@ -1,0 +1,165 @@
+/* NIGHT stage (DESIGN.md §12.12 hybrid amendment, MASTER_BRIEF §6): deep teal night with aurora light,
+   a static grain, a luminous seam where it meets PAPER, and the scan line — Roiyan's motif
+   (scan → leak → fix → result). Light sweeps travel right → left. All static under reduced motion. */
+
+@layer components {
+.night {
+  position: relative;
+  isolation: isolate;
+  background-color: var(--night);
+  color: #fff;
+  overflow: hidden;
+}
+
+/* Aurora: two soft teal light sources, never purple/blue (§13). */
+.night[data-aurora]::before {
+  content: "";
+  position: absolute;
+  inset: -20% -10%;
+  z-index: -2;
+  background:
+    radial-gradient(60% 55% at 85% 15%, color-mix(in srgb, var(--brand) 55%, transparent), transparent 70%),
+    radial-gradient(45% 50% at 10% 90%, color-mix(in srgb, var(--brand) 35%, transparent), transparent 70%),
+    radial-gradient(30% 30% at 55% 55%, color-mix(in srgb, #2a8f8a 18%, transparent), transparent 70%);
+  filter: blur(8px);
+  animation: night-aurora 18s var(--ease-in-out) infinite alternate;
+}
+
+@keyframes night-aurora {
+  to {
+    transform: translate3d(-3%, 2%, 0) scale(1.05);
+  }
+}
+
+/* Static film grain (SVG noise, ~1 KB, no request). */
+.night[data-grain]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  opacity: 0.08;
+  pointer-events: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* Brand-tint dot grid on paper: quiet texture for app-like sections. */
+.dot-grid {
+  background-image: radial-gradient(color-mix(in srgb, var(--brand) 14%, transparent) 1px, transparent 1.2px);
+  background-size: 18px 18px;
+}
+
+/* Luminous seam between NIGHT and PAPER. */
+.night-seam {
+  position: relative;
+  height: 1px;
+  background: linear-gradient(to left, transparent, color-mix(in srgb, #5fd0c8 70%, transparent) 30%, color-mix(in srgb, #5fd0c8 70%, transparent) 70%, transparent);
+  box-shadow: 0 0 18px 2px color-mix(in srgb, #5fd0c8 35%, transparent);
+}
+
+/* Scan line: a bright head travelling right → left along a hairline. */
+.scan-line {
+  position: relative;
+  height: 1px;
+  overflow: hidden;
+  background: color-mix(in srgb, #ffffff 14%, transparent);
+}
+.scan-line::after {
+  content: "";
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+  width: 28%;
+  background: linear-gradient(to left, transparent, #8fe3dc, transparent);
+  box-shadow: 0 0 12px 1px color-mix(in srgb, #8fe3dc 60%, transparent);
+  animation: scan-rtl 4.5s var(--ease-in-out) infinite;
+}
+.scan-line[data-tone="paper"] {
+  background: var(--border);
+}
+.scan-line[data-tone="paper"]::after {
+  background: linear-gradient(to left, transparent, var(--brand), transparent);
+  box-shadow: none;
+}
+
+/* RTL: inline-start is the right edge; travel to the left edge. */
+@keyframes scan-rtl {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-360%);
+  }
+}
+
+/* Pillar icons draw in once (stroke dash), and again on hover/focus of their card. */
+.pi-draw path,
+.pi-draw circle,
+.pi-draw rect,
+.pi-draw line,
+.pi-draw polyline {
+  stroke-dasharray: 120;
+  stroke-dashoffset: 0;
+}
+.pi-draw[data-animate] path,
+.pi-draw[data-animate] circle,
+.pi-draw[data-animate] rect,
+.pi-draw[data-animate] line,
+.pi-draw[data-animate] polyline {
+  animation: pi-draw 1.1s var(--ease-out) both;
+}
+.group:hover .pi-draw path,
+.group:focus-visible .pi-draw path,
+.group:hover .pi-draw circle,
+.group:focus-visible .pi-draw circle,
+.group:hover .pi-draw rect,
+.group:hover .pi-draw line,
+.group:hover .pi-draw polyline {
+  animation: pi-draw 0.9s var(--ease-out) both;
+}
+@keyframes pi-draw {
+  from {
+    stroke-dashoffset: 120;
+  }
+}
+
+/* Pointer-follow light on pillar tiles (desktop, fine pointers). --mx/--my set by PillarGrid. */
+@media (pointer: fine) {
+  .tile-light {
+    background-image: radial-gradient(260px circle at var(--mx, -999px) var(--my, -999px), color-mix(in srgb, var(--brand) 10%, transparent), transparent 70%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .night[data-aurora]::before,
+  .scan-line::after,
+  .pi-draw[data-animate] *,
+  .group:hover .pi-draw * {
+    animation: none !important;
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .night[data-aurora]::before {
+    filter: none;
+    opacity: 0.6;
+  }
+}
+
+/* Mobile menu sheet: rows arrive in a quick stagger. */
+.sheet-item {
+  animation: sheet-in 0.35s var(--ease-out) both;
+  animation-delay: calc(60ms + var(--i, 0) * 35ms);
+}
+@keyframes sheet-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sheet-item {
+    animation: none;
+  }
+}
+
+}

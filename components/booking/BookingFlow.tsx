@@ -4,7 +4,7 @@ import * as React from "react";
 import Link from "next/link";
 import { Check } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { createBooking, requestBookingCode } from "@/app/rezerv/actions";
+import { createBooking, requestBookingCode } from "@/app/(flow)/rezerv/actions";
 import { cn } from "@/lib/utils";
 import type { BookingSlots } from "@/lib/api/types";
 import { toFarsiDigits } from "@/lib/farsiNumerals";

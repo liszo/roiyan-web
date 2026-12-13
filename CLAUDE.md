@@ -1,8 +1,10 @@
 # CLAUDE.md — roiyan.com front end (`roiyan-web`)
 
+@docs/MASTER_BRIEF.md
+
 > **Purpose:** instructions for Claude (Claude Code or chat) when working on the roiyan.com **front-end** code. Copy this file to the `roiyan-web` repo root as `CLAUDE.md` (and `22_DESIGN.md` as `DESIGN.md`). The back end (`roiyan-api`, NestJS) has its own CLAUDE.md in that repo; architecture in `21_TECH_ARCHITECTURE.md`.
 > **Read when:** before writing, reviewing or debugging any roiyan.com front-end code.
-> **Updated:** 2026-12-12 (21 Azar 1405) — real pages: home `/`, wizard `/tashkhis`, plan `/plan/[code]`, booking `/rezerv` in the Ledger direction (DESIGN.md §12); direction previews removed; Liara Docker app (Dockerfile), media from object storage; connected to roiyan-api (generated types, revalidate webhook, env template), Next.js 16.5.1; 2026-10-21 (29 Mehr 1405) — Liara deploy setup (standalone output, `liara.json`, `.liaraignore`, pre-launch noindex); 2026-10-14: WordPress removed; the front end talks only to our NestJS API (D-090…D-093); fresh Next.js 16 project (D-088); everything on Liara (D-087); rich media under a budget (D-086); brand fixed (D-077)
+> **Updated:** 2026-12-13 (22 Azar 1405) — build pack prompts 1–4: route skeleton for every docs/21 §4 page, (site)/(flow) route groups, navbar + mega-menu + NIGHT footer, 3D hero, hybrid direction (DESIGN.md §12.12), tests; 2026-12-12 — real pages: home `/`, wizard `/tashkhis`, plan `/plan/[code]`, booking `/rezerv` in the Ledger direction (DESIGN.md §12); direction previews removed; Liara Docker app (Dockerfile), media from object storage; connected to roiyan-api (generated types, revalidate webhook, env template), Next.js 16.5.1; 2026-10-21 (29 Mehr 1405) — Liara deploy setup (standalone output, `liara.json`, `.liaraignore`, pre-launch noindex); 2026-10-14: WordPress removed; the front end talks only to our NestJS API (D-090…D-093); fresh Next.js 16 project (D-088); everything on Liara (D-087); rich media under a budget (D-086); brand fixed (D-077)
 
 ## What this project is
 
@@ -27,6 +29,9 @@ npm run build        # must pass before any commit (Next.js 16 no longer runs li
 npm run lint         # run separately — must pass too
 npm start            # runs the production build (Liara uses this)
 npm run api:types    # regenerate lib/api/schema.d.ts from the API's OpenAPI (after API changes)
+npm test             # unit tests (Vitest) — must pass
+npm run test:e2e     # smoke tests (Playwright) against a running app (npm run dev + API)
+npm run hero:poster  # re-render public/hero-poster.webp after changing the hero scene (app running)
 ```
 
 ## Key paths
@@ -44,13 +49,23 @@ npm run api:types    # regenerate lib/api/schema.d.ts from the API's OpenAPI (af
 | `components/sections/*` | Page sections (hero, pillars, pay-for-results explainer, FAQ, CTA…) |
 | `components/effects/*` | Heavy visuals (Three.js, GSAP scroll scenes, video) — client components loaded with `next/dynamic` |
 | `lib/wizard/flow.ts` | Every wizard screen, option label and answer code per group/role (labels: `content/wizard.md`, codes: roiyan-api `docs/ENGINE.md` §1) — pure data, no fetches |
-| `components/wizard/*`, `app/tashkhis` | Wizard: `Wizard.tsx` (flow, back keeps answers, background save per screen), `OptionCards`, `WizardShell`, `PhoneGate` (OTP); session id in the httpOnly cookie `roiyan_wizard` |
-| `components/plan/*`, `app/plan/[code]` | Plan page: score card, four blocks, switches with API-computed totals (`POST /quote`), locks, sticky totals bar, print = «دانلود پلن» |
+| `components/wizard/*`, `app/(flow)/tashkhis` | Wizard: `Wizard.tsx` (flow, back keeps answers, background save per screen), `OptionCards`, `WizardShell`, `PhoneGate` (OTP); session id in the httpOnly cookie `roiyan_wizard` |
+| `components/plan/*`, `app/(flow)/plan/[code]` | Plan page: score card, four blocks, switches with API-computed totals (`POST /quote`), locks, sticky totals bar, print = «دانلود پلن» |
 | `lib/plan/format.ts` | Price, total and score wording for the plan page (content/plan.md §2, §5, §8) |
-| `components/booking/*`, `app/rezerv` | Booking: day → time (24/7, grouped by part of day) → phone (from a plan) or phone + SMS code |
+| `components/booking/*`, `app/(flow)/rezerv` | Booking: day → time (24/7, grouped by part of day) → phone (from a plan) or phone + SMS code |
 | `components/score/ScoreCard.tsx` | Score card (kit #13): big number, six bars, weakest flagged; CSS-only count-up |
-| `components/site/*` | Ledger section shell, header, footer, FAQ, sticky bar (DESIGN.md §12) |
-| `lib/copy/home.ts` | Home copy from `content/home.md` (until next-intl) |
+| `app/(site)/*` | Marketing pages with the navbar, NIGHT footer and mobile sticky CTA (`layout.tsx`) |
+| `app/(flow)/*` | Wizard, plan, booking: focused layouts, no navbar or page effects |
+| `components/site/*` | Ledger section shell, NIGHT surfaces (`Night.tsx`: `NightSection`, `PageHero`, `CtaBand`, `ScanLine`, `TrustStrip`), `Navbar`, `SiteFooter`, `StickyCta`, `PillarIcon`, `Breadcrumbs`, `PriceTag`, `LandingPage`, `ServiceList`, `Faq` |
+| `components/effects/hero/*` | 3D "leaky funnel scan" hero: `timeline.ts` (story), `HeroScene.tsx` (R3F + own GLSL), `HeroStage.tsx` (poster first, tier, idle + in-view mount). Poster: `npm run hero:poster` → `public/hero-poster.webp` |
+| `components/home/*` | Home sections: `ScrollStory` (GSAP), `PillarGrid`, `PlanPreview` (dental example, file 11 §6) |
+| `lib/device/tier.ts` | Quality tier `static / low / high` for heavy visuals; `?tier=` override for QA |
+| `lib/copy/*` | Copy modules: `home`, `site` (CTA, nav, guarantees), `pillars`, `industries`, `landings`, `time` (cached month/year) |
+| `content/site-config.ts` | Phone, email, address, socials, founders, e-Namad — founders fill; empty values render nothing |
+| `lib/analytics.ts`, `components/site/Analytics.tsx` | `track()` events (file 20 §10); GA4/Clarity only when their IDs are set, lazy |
+| `lib/utm.ts`, `proxy.ts` | First-touch UTM cookie; `/panel` → `/panel/login` without a staff cookie |
+| `docs/MASTER_BRIEF.md`, `docs/BUILD_STATUS.md`, `docs/API_CONTRACT.md` | Build pack brief (with adaptations), what's done/next, endpoints this app uses |
+| `tests/unit/*`, `e2e/*` | `npm test` (Vitest), `npm run test:e2e` (Playwright smoke; app must be running) |
 | `app/panel/*` | Founders' admin panel (staff OTP login; leads, plans, prices) — not indexed |
 | `app/api/revalidate/route.ts` | Webhook the API calls when catalog/prices change (secret-checked) |
 | `messages/fa.json` | [Planned] static UI strings with next-intl — not installed yet; copy lives in `lib/copy/*` and `lib/wizard/flow.ts` |

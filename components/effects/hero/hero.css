@@ -1,0 +1,39 @@
+/* Hero stage: the 'static' tier and the moments before the WebGL scene is ready get a CSS-only scan
+   sweep over the poster (right → left is the reading direction; this sweep runs top → bottom like the scene). */
+
+.hero-css-scan {
+  position: absolute;
+  inset-inline: 12%;
+  top: 8%;
+  height: 2px;
+  border-radius: 2px;
+  background: linear-gradient(to left, transparent, #8fe3dc, transparent);
+  box-shadow: 0 0 16px 2px color-mix(in srgb, #8fe3dc 45%, transparent);
+  animation: hero-css-scan 5.5s var(--ease-in-out) infinite;
+  opacity: 0;
+}
+
+@keyframes hero-css-scan {
+  0% {
+    transform: translateY(0);
+    opacity: 0;
+  }
+  10% {
+    opacity: 0.9;
+  }
+  55% {
+    transform: translateY(32vmin);
+    opacity: 0.9;
+  }
+  65%,
+  100% {
+    transform: translateY(34vmin);
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-css-scan {
+    display: none;
+  }
+}

@@ -1,0 +1,113 @@
+/* Home: scroll-story funnel (SVG), pillar tiles, plan preview. Teal carries light; amber only marks the leak. */
+
+.story-funnel .sf-ring {
+  fill: none;
+  stroke: #5fd6cc;
+  stroke-opacity: 0.55;
+  stroke-width: 1.5;
+}
+.story-funnel .sf-gap-ring {
+  transition: stroke 0.5s, stroke-opacity 0.5s;
+}
+.story-funnel[data-stage="leak"] .sf-gap-ring {
+  stroke: #ee9a33;
+  stroke-opacity: 0.9;
+}
+.story-funnel .sf-patch {
+  fill: none;
+  stroke: #5fd6cc;
+  stroke-width: 2;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  transition: stroke-dashoffset 0.9s var(--ease-out), stroke 0.5s;
+}
+.story-funnel[data-stage="fix"] .sf-patch {
+  stroke: #ee9a33;
+  stroke-dashoffset: 0;
+}
+.story-funnel[data-stage="result"] .sf-patch {
+  stroke-dashoffset: 0;
+}
+
+.story-funnel .sf-dot {
+  fill: #8fe3dc;
+  animation: sf-fall 3.2s linear infinite;
+  animation-delay: var(--d);
+}
+@keyframes sf-fall {
+  from {
+    transform: translateY(-14px);
+    opacity: 0;
+  }
+  15% {
+    opacity: 1;
+  }
+  85% {
+    opacity: 1;
+  }
+  to {
+    transform: translateY(26px);
+    opacity: 0;
+  }
+}
+
+.story-funnel .sf-leak {
+  fill: #ee9a33;
+  opacity: 0;
+}
+.story-funnel[data-stage="leak"] .sf-leak {
+  animation: sf-escape 1.8s var(--ease-out) infinite;
+  animation-delay: var(--d);
+}
+@keyframes sf-escape {
+  from {
+    transform: translate(0, 0);
+    opacity: 1;
+  }
+  to {
+    transform: translate(-90px, 60px);
+    opacity: 0;
+  }
+}
+
+.story-funnel .sf-glow {
+  fill: #ee9a33;
+  opacity: 0;
+  filter: blur(8px);
+  transition: opacity 0.5s, fill 0.5s;
+}
+.story-funnel[data-stage="leak"] .sf-glow {
+  opacity: 0.55;
+}
+.story-funnel[data-stage="result"] .sf-glow {
+  fill: #5fd6cc;
+  opacity: 0.35;
+}
+
+.story-funnel .sf-scan {
+  stroke: #8fe3dc;
+  stroke-width: 1.5;
+  opacity: 0;
+  transform: translateY(calc(20px + var(--story-p, 0) * 4 * 260px));
+}
+.story-funnel[data-stage="scan"] .sf-scan {
+  opacity: 0.9;
+}
+
+/* Plan preview totals flash once when they change. */
+.pp-total[data-changed] {
+  animation: pp-changed 0.7s var(--ease-out);
+}
+@keyframes pp-changed {
+  from {
+    background-color: color-mix(in srgb, var(--brand) 14%, transparent);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .story-funnel *,
+  .pp-total[data-changed] {
+    animation: none !important;
+    transition: none !important;
+  }
+}
