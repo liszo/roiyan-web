@@ -6,10 +6,13 @@ import { CtaBand, PageHero } from "@/components/site/Night";
 import { PillarIcon } from "@/components/site/PillarIcon";
 import { Section, SectionHeading } from "@/components/site/Section";
 import { ServiceList } from "@/components/site/ServiceList";
+import { DataError } from "@/components/site/DataError";
 import { getServices } from "@/lib/api/client";
+import { load } from "@/lib/api/load";
 import { pillarCopy } from "@/lib/copy/pillars";
 import { validityLine } from "@/lib/copy/site";
 import { currentMonth } from "@/lib/copy/time";
+import { pillarPath } from "@/lib/slugs";
 
 // /khadamat — services archive (skeleton for build pack prompt 8: filters, search and bundles come next).
 export const metadata: Metadata = {
@@ -26,7 +29,7 @@ export default async function KhadamatPage() {
         <ul className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
           {pillarCopy.map((p) => (
             <li key={p.code}>
-              <Link href={`/khadamat/${p.slug}`} className="group flex items-center gap-3 rounded-[12px] border border-white/15 bg-white/[0.04] p-3 hover:bg-white/[0.08] focus-visible:outline-3 focus-visible:outline-[#8fe3dc]">
+              <Link href={pillarPath(p.slug)} className="group flex items-center gap-3 rounded-[12px] border border-white/15 bg-white/[0.04] p-3 hover:bg-white/[0.08] focus-visible:outline-3 focus-visible:outline-[#8fe3dc]">
                 <PillarIcon code={p.code} className="size-7 shrink-0 text-[#8fe3dc]" />
                 <span>
                   <span className="block font-bold">{p.problem}</span>
@@ -54,8 +57,9 @@ export default async function KhadamatPage() {
 
 async function PillarServices({ code, slug }: { code: string; slug: string }) {
   await connection();
-  const services = (await getServices()).filter((s) => s.pillarCode === code);
-  return <ServiceList services={services} pillarSlug={slug} />;
+  const res = await load("khadamat/services", () => getServices());
+  if (!res.ok) return <DataError what="فهرست خدمت‌ها" reference={res.ref} />;
+  return <ServiceList services={res.data.filter((s) => s.pillarCode === code)} pillarSlug={slug} />;
 }
 
 function ListSkeleton() {

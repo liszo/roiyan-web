@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import { legacyRedirects } from "./lib/redirects";
 
 const nextConfig: NextConfig = {
   // Self-contained server in .next/standalone: the Docker image runs it (see Dockerfile);
@@ -10,6 +11,10 @@ const nextConfig: NextConfig = {
   // [VERIFY] the exact host on the bucket's settings page; a custom domain for the bucket needs adding here.
   images: {
     remotePatterns: [{ protocol: "https", hostname: "**.liara.space" }],
+  },
+  // Old pillar-code addresses (/khadamat/pm) → slugs (/khadamat/marketing); lib/redirects.ts.
+  async redirects() {
+    return legacyRedirects;
   },
   cacheComponents: true,
   partialPrefetching: true,

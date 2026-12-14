@@ -6,7 +6,9 @@ import { Breadcrumbs } from "@/components/site/Breadcrumbs";
 import { CtaBand, NightSection } from "@/components/site/Night";
 import { PriceTag, modelLabel } from "@/components/site/PriceTag";
 import { Section, SectionHeading } from "@/components/site/Section";
+import { DataError } from "@/components/site/DataError";
 import { getService, getUnits } from "@/lib/api/client";
+import { load, logApiFailure } from "@/lib/api/load";
 import { pillarBySlug } from "@/lib/copy/pillars";
 import { currentMonth } from "@/lib/copy/time";
 
@@ -30,7 +32,22 @@ async function ServiceDetail({ params }: { params: PageProps<"/khadamat/[pillar]
   const { pillar, service: code } = await params;
   const p = pillarBySlug(pillar);
   if (!p || !/^[a-z]{2}\d{1,2}$/i.test(code)) notFound();
-  const [s, month, units] = await Promise.all([getService(code.toUpperCase()), currentMonth(), getUnits().catch(() => [])]);
+  const [res, month, units] = await Promise.all([
+    load(`khadamat/${pillar}/${code}`, () => getService(code.toUpperCase())),
+    currentMonth(),
+    // Units only refine an H price tag; without them the tag falls back to the service's own range.
+    getUnits().catch((e) => (logApiFailure("service/units", e), [])),
+  ]);
+  if (!res.ok)
+    return (
+      <NightSection className="px-4 pb-14 pt-24 md:px-10 md:pt-28">
+        <div className="mx-auto max-w-[1120px] text-ink">
+          <h1 className="sr-only">خدمات رویان</h1>
+          <DataError what="اطلاعات این خدمت" reference={res.ref} />
+        </div>
+      </NightSection>
+    );
+  const s = res.data;
   if (!s || s.pillarCode !== p.code) notFound();
 
   return (

@@ -26,13 +26,18 @@ COPY . .
 RUN npm run build
 
 # ── 2 · run: only the standalone server, as the unprivileged "node" user ──
+# NODE_OPTIONS: the Liara app has 0.5 GB RAM; keep Node's heap well under it so the container isn't killed (exit 137).
 FROM ${BASE_IMAGE} AS run
 ENV NODE_ENV=production \
     NEXT_TELEMETRY_DISABLED=1 \
     PORT=3000 \
-    HOSTNAME=0.0.0.0
+    HOSTNAME=0.0.0.0 \
+    NODE_OPTIONS=--max-old-space-size=320
 WORKDIR /app
 COPY --from=build --chown=node:node /app/.next/standalone ./
 USER node
 EXPOSE 3000
+# "Is the server running?" — doesn't depend on the API, so an API outage never restarts this app.
+HEALTHCHECK --interval=30s --timeout=5s --start-period=20s --retries=3 \
+  CMD node -e "fetch('http://127.0.0.1:'+(process.env.PORT||3000)+'/api/health?live=1').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"
 CMD ["node", "server.js"]

@@ -16,6 +16,7 @@ import { industries } from "@/lib/copy/industries";
 import { pillarCopy } from "@/lib/copy/pillars";
 import { groups, guarantees, validityLine } from "@/lib/copy/site";
 import { currentMonth } from "@/lib/copy/time";
+import { industryPath, pillarPath } from "@/lib/slugs";
 
 // Home (build pack prompt 4, DESIGN.md §12 hybrid): NIGHT hero with the 3D leaky-funnel scan, then PAPER
 // sections in the Ledger style, one NIGHT band for pay-for-results, and the closing NIGHT CTA band.
@@ -82,7 +83,7 @@ export default async function Home() {
           {leakMirror.items.map((item) => (
             <li key={item.text}>
               <Link
-                href={`/khadamat/${item.pillar}`}
+                href={pillarPath(item.pillar)}
                 className="group inline-flex min-h-12 items-center gap-2 rounded-full border border-border bg-bg px-5 text-[17px] font-medium transition-[border-color,background-color,transform] duration-200 hover:border-brand hover:bg-brand-tint focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-brand active:scale-[0.98]"
               >
                 «{item.text}»
@@ -192,7 +193,7 @@ export default async function Home() {
           {industries.map((ind) => (
             <li key={ind.slug} className="w-[220px] shrink-0 snap-start">
               <Link
-                href={`/sanat/${ind.slug}`}
+                href={industryPath(ind.slug)}
                 className="flex h-full flex-col gap-3 rounded-[14px] border border-border bg-bg p-4 transition-colors hover:border-brand/50 hover:bg-brand-tint focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-brand"
               >
                 <span className="text-base font-bold">{ind.name}</span>

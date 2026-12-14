@@ -4,6 +4,7 @@ import { ArrowLeft } from "lucide-react";
 import { CtaBand, PageHero } from "@/components/site/Night";
 import { Section, SectionHeading } from "@/components/site/Section";
 import { industries } from "@/lib/copy/industries";
+import { industryPath } from "@/lib/slugs";
 
 export const metadata: Metadata = {
   title: "صنایع",
@@ -20,7 +21,7 @@ export default function SanatPage() {
         <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {industries.map((i) => (
             <li key={i.slug}>
-              <Link href={`/sanat/${i.slug}`} className="group flex h-full flex-col justify-between gap-4 rounded-[14px] border border-border bg-bg p-5 hover:border-brand/50 hover:bg-brand-tint focus-visible:outline-3 focus-visible:outline-brand">
+              <Link href={industryPath(i.slug)} className="group flex h-full flex-col justify-between gap-4 rounded-[14px] border border-border bg-bg p-5 hover:border-brand/50 hover:bg-brand-tint focus-visible:outline-3 focus-visible:outline-brand">
                 <span>
                   <span className="block text-lg font-bold">{i.name}</span>
                   <span className="mt-1 block text-[15px] leading-7 text-muted-foreground">«{i.leak}»</span>

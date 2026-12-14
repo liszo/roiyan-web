@@ -2,6 +2,7 @@ import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import type { Service } from "@/lib/api/types";
 import { modelLabel, servicePriceLines } from "./PriceTag";
+import { servicePath } from "@/lib/slugs";
 
 // Ruled list of services (Ledger rule 3): name, result line, model, price. Prices from the API only.
 export function ServiceList({ services, pillarSlug }: { services: Service[]; pillarSlug: string }) {
@@ -11,7 +12,7 @@ export function ServiceList({ services, pillarSlug }: { services: Service[]; pil
       {services.map((s) => (
         <li key={s.code} className="border-t border-border last:border-b">
           <Link
-            href={`/khadamat/${pillarSlug}/${s.code.toLowerCase()}`}
+            href={servicePath(pillarSlug, s.code)}
             className="group grid gap-1 py-4 hover:bg-bg focus-visible:outline-3 focus-visible:outline-brand md:grid-cols-[1.2fr_1fr_auto] md:items-center md:gap-6 md:px-2"
           >
             <span>

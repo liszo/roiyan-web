@@ -11,6 +11,7 @@ import { pillarCopy } from "@/lib/copy/pillars";
 import { toFarsiDigits } from "@/lib/farsiNumerals";
 import { PillarIcon } from "./PillarIcon";
 import "./night.css";
+import { pillarPath } from "@/lib/slugs";
 
 // Marketing navbar (build pack prompt 3). Sits over the NIGHT hero, turns into teal glass after 24 px.
 // «خدمات» opens a mega-menu of the six pillars written as problems; «راه‌حل‌ها» lists the four buyers.
@@ -195,7 +196,7 @@ function NavbarView({ phone, pathname }: { phone?: string; pathname: string }) {
           {pillarCopy.map((p) => (
             <Link
               key={p.code}
-              href={`/khadamat/${p.slug}`}
+              href={pillarPath(p.slug)}
               className="group flex gap-4 rounded-[12px] p-4 transition-colors hover:bg-white/[0.06] focus-visible:bg-white/[0.06] focus-visible:outline-3 focus-visible:outline-[#8fe3dc]"
             >
               <PillarIcon code={p.code} className="mt-0.5 size-8 shrink-0 text-[#8fe3dc]" animate={false} />
@@ -263,7 +264,7 @@ function NavbarView({ phone, pathname }: { phone?: string; pathname: string }) {
             <ul className="mt-2 grid grid-cols-1 gap-1">
               {pillarCopy.map((p, i) => (
                 <li key={p.code} className="sheet-item" style={{ ["--i" as string]: i }}>
-                  <Link href={`/khadamat/${p.slug}`} className="flex min-h-12 items-center gap-3 rounded-[12px] px-2 text-[17px] font-medium hover:bg-white/[0.06]">
+                  <Link href={pillarPath(p.slug)} className="flex min-h-12 items-center gap-3 rounded-[12px] px-2 text-[17px] font-medium hover:bg-white/[0.06]">
                     <PillarIcon code={p.code} className="size-6 shrink-0 text-[#8fe3dc]" animate={false} />
                     {p.problem}
                   </Link>

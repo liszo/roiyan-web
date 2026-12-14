@@ -6,7 +6,9 @@ import { Breadcrumbs } from "@/components/site/Breadcrumbs";
 import { CtaBand, PageHero } from "@/components/site/Night";
 import { Section, SectionHeading } from "@/components/site/Section";
 import { ServiceList } from "@/components/site/ServiceList";
+import { DataError } from "@/components/site/DataError";
 import { getServices } from "@/lib/api/client";
+import { load } from "@/lib/api/load";
 import { pillarBySlug, pillarCopy } from "@/lib/copy/pillars";
 import { validityLine } from "@/lib/copy/site";
 import { currentMonth } from "@/lib/copy/time";
@@ -50,6 +52,7 @@ async function PillarContent({ params }: { params: PageProps<"/khadamat/[pillar]
 
 async function Services({ code, slug }: { code: string; slug: string }) {
   await connection();
-  const services = (await getServices()).filter((s) => s.pillarCode === code);
-  return <ServiceList services={services} pillarSlug={slug} />;
+  const res = await load(`khadamat/${slug}`, () => getServices());
+  if (!res.ok) return <DataError what="فهرست خدمت‌ها" reference={res.ref} />;
+  return <ServiceList services={res.data.filter((s) => s.pillarCode === code)} pillarSlug={slug} />;
 }

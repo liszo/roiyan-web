@@ -4,6 +4,7 @@ import { groups, legalLinks, validityLine } from "@/lib/copy/site";
 import { pillarCopy } from "@/lib/copy/pillars";
 import { toFarsiDigits } from "@/lib/farsiNumerals";
 import { NightSection, ScanLine } from "./Night";
+import { pillarPath } from "@/lib/slugs";
 
 // NIGHT footer (build pack prompt 3): positioning line, four columns, contact from content/site-config.ts
 // (empty values render nothing), e-Namad slot, validity line. No newsletter, no pop-ups.
@@ -19,7 +20,7 @@ const company = [
 
 export function SiteFooter({ month, year }: { month?: string; year?: string }) {
   const columns = [
-    { title: "خدمات", links: pillarCopy.map((p) => ({ href: `/khadamat/${p.slug}`, label: p.name })) },
+    { title: "خدمات", links: pillarCopy.map((p) => ({ href: pillarPath(p.slug), label: p.name })) },
     { title: "راه‌حل‌ها", links: groups.map((g) => ({ href: g.href, label: g.label })) },
     { title: "رویان", links: company },
     { title: "قوانین", links: legalLinks },

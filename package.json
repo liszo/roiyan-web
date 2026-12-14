@@ -15,7 +15,8 @@
     "api:types": "node scripts/api-types.mjs",
     "test": "vitest run",
     "test:e2e": "playwright test",
-    "hero:poster": "node scripts/make-hero-poster.mjs"
+    "hero:poster": "node scripts/make-hero-poster.mjs",
+    "check:links": "node scripts/check-links.mjs"
   },
   "dependencies": {
     "@gsap/react": "2.1.2",

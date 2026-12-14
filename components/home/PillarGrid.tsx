@@ -6,6 +6,7 @@ import { ArrowLeft } from "lucide-react";
 import { PillarIcon } from "@/components/site/PillarIcon";
 import { toFarsiDigits } from "@/lib/farsiNumerals";
 import type { PillarCopy } from "@/lib/copy/pillars";
+import { pillarPath } from "@/lib/slugs";
 
 // Six pillars as a bento grid of problems (build pack prompt 4.4). Desktop: a soft light follows the
 // pointer across the grid; touch: press feedback. Each tile links to its pillar page.
@@ -25,7 +26,7 @@ export function PillarGrid({ pillars }: { pillars: PillarCopy[] }) {
       {pillars.map((p, i) => (
         <li key={p.code} className={i === 0 ? "lg:row-span-2" : i === pillars.length - 1 ? "sm:col-span-2 lg:col-span-3" : undefined}>
           <Link
-            href={`/khadamat/${p.slug}`}
+            href={pillarPath(p.slug)}
             className="tile-light group flex h-full min-h-40 flex-col justify-between gap-6 rounded-[16px] border border-border bg-surface p-5 transition-[border-color,box-shadow,transform] duration-200 hover:border-brand/40 hover:shadow-[0_12px_32px_-18px_rgb(11_72_70/0.35)] focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-brand active:scale-[0.99]"
           >
             <div className="flex items-start justify-between gap-3">

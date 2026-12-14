@@ -4,7 +4,9 @@ import { connection } from "next/server";
 import { Check, X } from "lucide-react";
 import { CtaBand, PageHero } from "@/components/site/Night";
 import { RuledRow, Section, SectionHeading } from "@/components/site/Section";
+import { DataError } from "@/components/site/DataError";
 import { getUnits } from "@/lib/api/client";
+import { load } from "@/lib/api/load";
 import { guarantees, validityLine } from "@/lib/copy/site";
 import { currentMonth } from "@/lib/copy/time";
 import { toFarsiDigits } from "@/lib/farsiNumerals";
@@ -119,7 +121,9 @@ export default async function NatijeMehvarPage() {
 
 async function Units() {
   await connection();
-  const units = await getUnits();
+  const res = await load("natije-mehvar/units", () => getUnits());
+  if (!res.ok) return <DataError what="واحدهای نتیجه" reference={res.ref} />;
+  const units = res.data;
   return (
     <ul className="grid gap-3 md:grid-cols-2">
       {units.map((u) => {

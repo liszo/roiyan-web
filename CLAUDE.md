@@ -31,6 +31,7 @@ npm start            # runs the production build (Liara uses this)
 npm run api:types    # regenerate lib/api/schema.d.ts from the API's OpenAPI (after API changes)
 npm test             # unit tests (Vitest) — must pass
 npm run test:e2e     # smoke tests (Playwright) against a running app (npm run dev + API)
+npm run check:links -- <url>   # crawl every page; fails on 404/500, error states, empty main, h1 count, console errors
 npm run hero:poster  # re-render public/hero-poster.webp after changing the hero scene (app running)
 ```
 
@@ -63,6 +64,10 @@ npm run hero:poster  # re-render public/hero-poster.webp after changing the hero
 | `lib/copy/*` | Copy modules: `home`, `site` (CTA, nav, guarantees), `pillars`, `industries`, `landings`, `time` (cached month/year) |
 | `content/site-config.ts` | Phone, email, address, socials, founders, e-Namad — founders fill; empty values render nothing |
 | `lib/analytics.ts`, `components/site/Analytics.tsx` | `track()` events (file 20 §10); GA4/Clarity only when their IDs are set, lazy |
+| `lib/api/load.ts`, `components/site/DataError.tsx` | `load()` for page sections (never blank: calm error with «رزرو تماس» + «کد پیگیری» in the log), `guard()` for Server Actions |
+| `app/api/health/route.ts`, `lib/env.ts`, `instrumentation.ts` | `/api/health` (env names, API reachable, DB, catalog count, key match — never values); startup env check in the logs |
+| `lib/slugs.ts`, `lib/redirects.ts` | The one URL scheme for pillars, services, industries; old pillar-code addresses redirect |
+| `docs/DIAGNOSIS.md`, `docs/API_GAP_REPORT.md` | Fix pack A findings (14 Dec) and what the API still lacks |
 | `lib/utm.ts`, `proxy.ts` | First-touch UTM cookie; `/panel` → `/panel/login` without a staff cookie |
 | `docs/MASTER_BRIEF.md`, `docs/BUILD_STATUS.md`, `docs/API_CONTRACT.md` | Build pack brief (with adaptations), what's done/next, endpoints this app uses |
 | `tests/unit/*`, `e2e/*` | `npm test` (Vitest), `npm run test:e2e` (Playwright smoke; app must be running) |
