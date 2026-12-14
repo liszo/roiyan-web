@@ -6,7 +6,7 @@
 import { chromium } from "playwright";
 
 const base = (process.argv[2] || process.env.BASE_URL || "http://localhost:3000").replace(/\/+$/, "");
-const MAX_PAGES = Number(process.env.MAX_PAGES) || 200;
+const MAX_PAGES = Number(process.env.MAX_PAGES) || 500;
 // Pages that are not for visitors or need a personal code.
 const SKIP = [/^\/_next/, /^\/api\//, /^\/kit/, /^\/test/, /-wire$/, /^\/plan\//, /^\/panel(?!\/login)/];
 const NOT_FOUND = "این صفحه پیدا نشد";

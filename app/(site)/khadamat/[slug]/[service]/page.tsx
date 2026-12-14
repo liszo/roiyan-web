@@ -19,7 +19,7 @@ const groupLabel: Record<string, string> = { G1: "کسب‌وکار کوچک", G
 
 export const metadata: Metadata = {};
 
-export default function ServicePage({ params }: PageProps<"/khadamat/[pillar]/[service]">) {
+export default function ServicePage({ params }: PageProps<"/khadamat/[slug]/[service]">) {
   return (
     <Suspense fallback={<NightSection className="min-h-[50vh]">{null}</NightSection>}>
       <ServiceDetail params={params} />
@@ -27,9 +27,9 @@ export default function ServicePage({ params }: PageProps<"/khadamat/[pillar]/[s
   );
 }
 
-async function ServiceDetail({ params }: { params: PageProps<"/khadamat/[pillar]/[service]">["params"] }) {
+async function ServiceDetail({ params }: { params: PageProps<"/khadamat/[slug]/[service]">["params"] }) {
   await connection();
-  const { pillar, service: code } = await params;
+  const { slug: pillar, service: code } = await params;
   const p = pillarBySlug(pillar);
   if (!p || !/^[a-z]{2}\d{1,2}$/i.test(code)) notFound();
   const [res, month, units] = await Promise.all([

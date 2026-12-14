@@ -15,7 +15,9 @@ export type AnalyticsEvent =
   | "toggle_changed"
   | "exit_clicked"
   | "deposit_paid"
-  | "cta_clicked";
+  | "cta_clicked"
+  | "service_search"
+  | "services_filter";
 
 type Props = Record<string, string | number | boolean | undefined>;
 

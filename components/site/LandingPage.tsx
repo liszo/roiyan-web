@@ -1,9 +1,11 @@
+import { Suspense } from "react";
 import { Check } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { CtaBand, PageHero, TrustStrip } from "@/components/site/Night";
 import { RuledRow, Section, SectionHeading } from "@/components/site/Section";
 import { guarantees, validityLine } from "@/lib/copy/site";
 import type { Landing } from "@/lib/copy/landings";
+import { GroupFamilies } from "./GroupFamilies";
 
 // One landing template, four configs (build pack prompt 7A skeleton). Section order per DESIGN.md §6:
 // problem headline → who it's for → what changes → how it works → prices → honest proof → CTA.
@@ -51,6 +53,9 @@ export function LandingPage({ l, month }: { l: Landing; month: string }) {
         </SectionHeading>
         <p className="inline-flex rounded-full border border-brand px-3 py-1.5 text-sm font-bold text-brand">{validityLine(month)}</p>
         {l.note && <p className="mt-4 max-w-[640px] text-base leading-8 text-muted-foreground">{l.note}</p>}
+        <Suspense fallback={null}>
+          <GroupFamilies group={l.group} />
+        </Suspense>
         {/* [TODO prompt 7] bundles proposed first for this group (docs/10), with prices from the API. */}
       </Section>
       <Section index={4} label="تضمین‌ها" id="guarantees" className="border-t border-border bg-surface">

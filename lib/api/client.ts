@@ -3,7 +3,7 @@ import createClient from "openapi-fetch";
 import { cacheLife, cacheTag } from "next/cache";
 import { headers } from "next/headers";
 import type { paths } from "@/lib/api/schema";
-import type { ApiError, BookingSlots, Bundle, OutcomeUnit, Pillar, PlanView, Service, WizardConfig, WizardSession } from "@/lib/api/types";
+import type { ApiError, BookingSlots, Bundle, FeaturedService, FeaturedServiceDetail, OutcomeUnit, Pillar, PlanView, Service, WizardConfig, WizardSession } from "@/lib/api/types";
 
 // The only way this app reaches data (CLAUDE.md rule 1). Server-side only: the internal key
 // never reaches the browser (rule 2–3). Paths and types come from roiyan-api's OpenAPI.
@@ -117,6 +117,27 @@ export async function getUnits(): Promise<OutcomeUnit[]> {
   cacheLife("hours");
   const { data, error, response } = await apiClient().GET("/v1/catalog/units");
   if (error || !data) fail(response);
+  return data;
+}
+
+/** Popular services (families of catalog services); `group` counts only members that group may buy. */
+export async function getFeatured(group?: "G1" | "G2" | "G3" | "G4"): Promise<FeaturedService[]> {
+  "use cache";
+  cacheTag("catalog");
+  cacheLife("hours");
+  const { data, error, response } = await apiClient().GET("/v1/catalog/featured", { params: { query: { group } } });
+  if (error || !data) fail(response);
+  return data;
+}
+
+/** One popular service with its member services; null when the slug doesn't exist. */
+export async function getFeaturedOne(slug: string, group?: "G1" | "G2" | "G3" | "G4"): Promise<FeaturedServiceDetail | null> {
+  "use cache";
+  cacheTag("catalog");
+  cacheLife("hours");
+  const { data, response } = await apiClient().GET("/v1/catalog/featured/{slug}", { params: { path: { slug }, query: { group } } });
+  if (response.status === 404 || response.status === 400) return null;
+  if (!data) fail(response);
   return data;
 }
 

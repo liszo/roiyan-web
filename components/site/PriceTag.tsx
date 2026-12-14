@@ -23,7 +23,9 @@ export function servicePriceLines(s: Service): string[] {
   if (one) lines.push(one);
   const mon = s.monthly ? formatTomanRange(s.monthly.min, s.monthly.max) : null;
   if (mon) lines.push(`${mon} ${s.billingPeriod === "quarter" ? "در هر سه ماه" : "در ماه"}`);
-  return lines.length ? lines : ["قیمت پس از تشخیص"];
+  if (lines.length) return lines;
+  // H services are priced per outcome unit (see unitPriceLines / priceSummary), never "after the diagnostic".
+  return [s.model === "H" ? "پایهٔ ماهانه + مبلغ هر نتیجه" : "قیمت پس از تشخیص"];
 }
 
 type PriceLine = { label?: string; value: string };
@@ -38,6 +40,19 @@ export function unitPriceLines(u: OutcomeUnit): PriceLine[] {
     { label: "پایهٔ ماهانه", value: formatTomanRange(u.baseMin, u.baseMax) ?? "" },
     { label: `هر ${u.nameFa}`, value: fee },
   ];
+}
+
+/**
+ * One line for lists: H → «پایه … در ماه + هر نوبت قطعی …» from its outcome unit; others → their price,
+ * with the per-unit label («هر مقاله») so a per-unit price never reads as the whole service.
+ */
+export function priceSummary(s: Service, units: OutcomeUnit[] = []): string {
+  const u = s.model === "H" ? units.find((x) => s.outcomeUnits.includes(x.code)) : undefined;
+  if (u) {
+    const [base, fee] = unitPriceLines(u);
+    return `پایه ${base.value} در ماه + ${fee.label} ${fee.value}`;
+  }
+  return servicePriceLines(s).join(" + ") + (s.unitFa ? ` (${s.unitFa})` : "");
 }
 
 export function PriceTag({ service, month, units = [], className }: { service: Service; month: string; units?: OutcomeUnit[]; className?: string }) {

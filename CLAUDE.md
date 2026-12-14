@@ -66,6 +66,8 @@ npm run hero:poster  # re-render public/hero-poster.webp after changing the hero
 | `lib/analytics.ts`, `components/site/Analytics.tsx` | `track()` events (file 20 §10); GA4/Clarity only when their IDs are set, lazy |
 | `lib/api/load.ts`, `components/site/DataError.tsx` | `load()` for page sections (never blank: calm error with «رزرو تماس» + «کد پیگیری» in the log), `guard()` for Server Actions |
 | `app/api/health/route.ts`, `lib/env.ts`, `instrumentation.ts` | `/api/health` (env names, API reachable, DB, catalog count, key match — never values); startup env check in the logs |
+| `components/site/Navbar.tsx`, `menu-loader.ts`, `menu-data.ts`, `ServiceSearch.tsx` | Two-pane mega-menu (pillars → popular services), mobile accordion, Persian search (`lib/search.ts`); menu data arrives as a promise and fills in place |
+| `components/site/FamilyGrid.tsx`, `ServiceExplorer.tsx`, `app/(site)/khadamat/[slug]` | Popular services grid; archive filter bar; `/khadamat/[slug]` resolves a pillar OR a popular service (D-101) |
 | `lib/slugs.ts`, `lib/redirects.ts` | The one URL scheme for pillars, services, industries; old pillar-code addresses redirect |
 | `docs/DIAGNOSIS.md`, `docs/API_GAP_REPORT.md` | Fix pack A findings (14 Dec) and what the API still lacks |
 | `lib/utm.ts`, `proxy.ts` | First-touch UTM cookie; `/panel` → `/panel/login` without a staff cookie |
@@ -136,7 +138,7 @@ npm run hero:poster  # re-render public/hero-poster.webp after changing the hero
 - **One deploy path:** Liara only (CLI `liara deploy` or Liara's GitHub integration — pick one, never both).
 - Liara builds the `Dockerfile` (`npm ci` → `npm run build`): commit `package-lock.json` and pin versions. Builds run in Liara's Germany location (`"build": { "location": "germany" }` in `liara.json`); keep one location — switching between Iran and Germany can break Liara's build cache ("unknown parent image ID"), fixed by `liara deploy --no-cache`.
 - Keep `output: "standalone"` in `next.config.ts`: the Docker image runs only `.next/standalone`. After adding files the server needs at runtime (outside `public/` and `.next/static`), check `docker build` still works.
-- The app runs as a Liara Docker app in private network `roiyan`: `API_URL=http://roiyanbackend:3000` (the API's app name as host).
+- The app runs as a Liara Docker app in a private network with roiyanbackend (the console shows `my-network`): `API_URL=http://roiyanbackend:3000` (the API's app name as host) — [VERIFY] with `/api/health`; if it says unreachable, use `https://roiyanbackend.liara.run` (later `https://api.roiyan.com`).
 - The build must not depend on runtime env vars: anything that reads the API at request time goes inside `<Suspense>` and calls `await connection()` (or uses `"use cache"` with revalidation). Env vars set in Liara are read when the app starts — changing them needs a restart, not a redeploy.
 - Pre-launch: the whole site is `noindex` (`app/layout.tsx` metadata + `app/robots.ts`). Remove both on launch day.
 - roiyan.com DNS is managed externally → to connect a domain or subdomain to a Liara app, add the records Liara's panel shows at the DNS provider.

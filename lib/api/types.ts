@@ -11,6 +11,9 @@ export type Pillar = Schemas["Pillar"];
 export type Service = Schemas["Service"];
 export type OutcomeUnit = Schemas["OutcomeUnit"];
 export type Bundle = Schemas["Bundle"];
+/** Popular service ("service family"): no price of its own; `from` is computed from members (D-101). */
+export type FeaturedService = Schemas["FeaturedService"];
+export type FeaturedServiceDetail = Schemas["FeaturedServiceDetail"];
 /** Toman. `max: null` = "from min"; both null = priced after the diagnostic. */
 export type Money = Schemas["Money"];
 

@@ -82,6 +82,39 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/catalog/featured": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Popular services (families of catalog services by the names customers use); ?group=G1 counts only members that group may buy */
+        get: operations["CatalogController_featured"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/catalog/featured/{slug}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["CatalogController_featuredOne"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/catalog/bundles": {
         parameters: {
             query?: never;
@@ -413,6 +446,23 @@ export interface paths {
         put?: never;
         /** Publish a new version at the same link (edit/add/remove lines); optionally SMS T-40 */
         post: operations["PanelController_publish"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/panel/catalog/featured": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Popular services, read-only for now (editing comes later) */
+        get: operations["PanelController_featured"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -776,6 +826,47 @@ export interface components {
             capMultiplier: number;
             minTermMonths: number;
             services: string[];
+        };
+        FeaturedService: {
+            slug: string;
+            pillarCode: string;
+            labelFa: string;
+            problemFa: string;
+            outcomeLineFa: string;
+            icon: string;
+            sortOrder: number;
+            /** @description Member service codes; the first is the recommended default */
+            codes: string[];
+            searchAliasesFa: string[];
+            /** @description Members the requested group may buy (all members without ?group) */
+            memberCount: number;
+            /** @description Lowest member prices (toman); hasResultsPricing = a member is priced per result (H) */
+            from: {
+                oneTime: number | null;
+                monthly: number | null;
+                hasResultsPricing: boolean;
+            };
+        };
+        FeaturedServiceDetail: {
+            slug: string;
+            pillarCode: string;
+            labelFa: string;
+            problemFa: string;
+            outcomeLineFa: string;
+            icon: string;
+            sortOrder: number;
+            /** @description Member service codes; the first is the recommended default */
+            codes: string[];
+            searchAliasesFa: string[];
+            /** @description Members the requested group may buy (all members without ?group) */
+            memberCount: number;
+            /** @description Lowest member prices (toman); hasResultsPricing = a member is priced per result (H) */
+            from: {
+                oneTime: number | null;
+                monthly: number | null;
+                hasResultsPricing: boolean;
+            };
+            members: components["schemas"]["Service"][];
         };
         Bundle: {
             code: string;
@@ -1311,6 +1402,50 @@ export interface operations {
             };
         };
     };
+    CatalogController_featured: {
+        parameters: {
+            query?: {
+                group?: components["schemas"]["GroupCode"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FeaturedService"][];
+                };
+            };
+        };
+    };
+    CatalogController_featuredOne: {
+        parameters: {
+            query?: {
+                group?: components["schemas"]["GroupCode"];
+            };
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FeaturedServiceDetail"];
+                };
+            };
+        };
+    };
     CatalogController_bundles: {
         parameters: {
             query?: never;
@@ -1831,6 +1966,23 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["PlanView"];
                 };
+            };
+        };
+    };
+    PanelController_featured: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };

@@ -23,6 +23,9 @@
 - **Prompt 3:** navbar (transparent → teal glass, mega-menu of six pillars as problems, buyer-groups menu, mobile full-screen sheet with focus trap and pinned CTA), NIGHT footer (four columns, contact from site-config, e-Namad slot, validity line), mobile sticky CTA that hides near the CTA band and footer.
 - **Prompt 4:** home with the 3D «leaky funnel scan» hero (R3F + own GLSL, poster first, tier-aware, idle + in-view mount, pause off-screen, disposal, `?tier=` QA override), leak mirror, GSAP scroll story (SVG funnel), pillar bento with pointer light, live sample plan (file 11 §6), pay-for-results band (file 11 §3 example + three guarantees), groups, industries row, how we measure + founders + T-72, FAQ (10, FAQPage JSON-LD), closing CTA band.
 
+- **Fix pack A (14 Dec):** see `docs/DIAGNOSIS.md`, `docs/API_GAP_REPORT.md`. API timeout, section error states, `/api/health`, startup env check, `lib/slugs.ts`, Docker heap limit + HEALTHCHECK, `npm run check:links` (278 pages OK locally), route tests.
+- **Fix pack C (14 Dec):** 16 popular services (API table `featured_services`, seed, `/v1/catalog/featured[/slug]`, panel read-only list); two-pane mega-menu with Persian search; mobile accordion; `/khadamat` with popular grid, filter bar (pillar, group, model, search; URL-synced), all services, bundles; `/khadamat/[slug]` = pillar or popular service; landing pages show the group's popular services; sitemap lists them. H services now show «پایه … + هر نتیجه …» everywhere (was «قیمت پس از تشخیص»).
+
 ## Next (build pack order)
 
 1. Prompt 9 legal pages `/qavanin` `/harim` `/bazgasht` — **launch blocker** (e-Namad/Zarinpal; the phone gate links `/harim`).
@@ -46,6 +49,8 @@
 | 7 | New launch date (D-094 date passed); monthly price review so prices match the current month | docs 41/42 |
 | 8 | Engine review: an organization with one problem scored «۵ از ۵»; most catalog ranges are wider than ±20 % | roiyan-api |
 | 9 | «هزینه‌های شما» data (ad/SMS bands) not modelled in the API yet; plan shows only the explanation | roiyan-api |
+| 11 | Review the 16 popular services: names, problem and outcome lines, groupings (D-101); decide whether to add groups for the 13 services in none (e.g. AI assistant/phone AU5–AU6; organisation SY1/SY2/SY5/SY9; marketplaces PM7; win-back PM8) | roiyan-api `src/db/seed/featured.ts` |
+| 12 | Custom domains `roiyan.com` + `api.roiyan.com` before the `liara.run` addresses expire (~28 Azar) | Liara + DNS |
 | 10 | GA4 / Clarity IDs (optional; filtered in Iran) | Liara env `NEXT_PUBLIC_GA_ID`, `NEXT_PUBLIC_CLARITY_ID` |
 
 ## Deviations from the pack (and why)

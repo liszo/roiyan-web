@@ -1,6 +1,7 @@
 import { Analytics } from "@/components/site/Analytics";
 import { Suspense } from "react";
 import { Navbar, NavbarStatic } from "@/components/site/Navbar";
+import { loadMenu } from "@/components/site/menu-loader";
 import { SiteFooter } from "@/components/site/SiteFooter";
 import { StickyCta } from "@/components/site/StickyCta";
 import { siteConfig } from "@/content/site-config";
@@ -14,7 +15,7 @@ export default async function SiteLayout({ children }: LayoutProps<"/">) {
   return (
     <>
       <Suspense fallback={<NavbarStatic phone={siteConfig.phone || undefined} />}>
-        <Navbar phone={siteConfig.phone || undefined} />
+        <Navbar phone={siteConfig.phone || undefined} menu={loadMenu()} />
       </Suspense>
       {/* The navbar is 64 px and sits over the page's NIGHT hero. */}
       <main id="main" className="-mt-16 flex-1">

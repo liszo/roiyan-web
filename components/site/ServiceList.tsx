@@ -1,11 +1,11 @@
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
-import type { Service } from "@/lib/api/types";
-import { modelLabel, servicePriceLines } from "./PriceTag";
+import type { OutcomeUnit, Service } from "@/lib/api/types";
+import { modelLabel, priceSummary } from "./PriceTag";
 import { servicePath } from "@/lib/slugs";
 
 // Ruled list of services (Ledger rule 3): name, result line, model, price. Prices from the API only.
-export function ServiceList({ services, pillarSlug }: { services: Service[]; pillarSlug: string }) {
+export function ServiceList({ services, pillarSlug, units = [] }: { services: Service[]; pillarSlug: string; units?: OutcomeUnit[] }) {
   if (!services.length) return <p className="text-muted-foreground">خدمتی در این بخش نیست.</p>;
   return (
     <ul>
@@ -21,7 +21,7 @@ export function ServiceList({ services, pillarSlug }: { services: Service[]; pil
             </span>
             <span className="text-[14px] tabular-nums leading-7">
               <span className="me-2 rounded-full border border-border px-2 py-0.5 text-[12px] text-muted-foreground">{modelLabel[s.model]}</span>
-              {servicePriceLines(s).join(" + ")}
+              {priceSummary(s, units)}
             </span>
             <ArrowLeft aria-hidden className="hidden size-4 text-brand transition-transform group-hover:-translate-x-1 md:block" />
           </Link>
