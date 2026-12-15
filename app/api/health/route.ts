@@ -66,6 +66,10 @@ export async function GET(request: Request) {
   const hints: string[] = [];
   if (!env.mock && base) {
     if (api.reachable === false) hints.push("The back end did not answer: check API_URL and that roiyanbackend is running (its «لاگ‌ها»).");
+    if (typeof api.healthStatus === "number" && api.healthStatus >= 500)
+      hints.push(
+        `The back end's address answers but the app behind it is not running (HTTP ${api.healthStatus}): open roiyanbackend → «لاگ‌ها». A missing or wrong DATABASE_URL is the usual cause.`,
+      );
     if (api.db === "error") hints.push("The back end cannot reach its database: check DATABASE_URL on roiyanbackend.");
     if (catalogServices === 0) hints.push("The catalog is empty: run the seed once on roiyanbackend (Console → node dist/db/seed/index.js).");
     if (String(api.internalKey).startsWith("rejected")) hints.push("API_INTERNAL_KEY differs between roiyanfrontend and roiyanbackend: copy the same value to both.");
