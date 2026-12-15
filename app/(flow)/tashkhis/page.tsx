@@ -11,7 +11,7 @@ import { pathFor, type Answers, type Group, type StepId } from "@/lib/wizard/flo
 // ?g=G1 / ?g=G2 come from the home page buttons and skip screen 1. utm_* are kept on the session.
 
 export const metadata: Metadata = {
-  title: "تشخیص رایگان · رویان",
+  title: "تشخیص رایگان",
   description: "با چند سؤال کوتاه ضعیف‌ترین بخش کسب‌وکارتان را می‌بینید و پلنی با قیمت روشن می‌گیرید.",
 };
 

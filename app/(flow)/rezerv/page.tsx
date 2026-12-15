@@ -8,7 +8,7 @@ import { getBookingSlots, getWizardConfig } from "@/lib/api/client";
 // /rezerv — book a diagnostic call (the main exit until e-Namad, D-081). Slots are never cached.
 
 export const metadata: Metadata = {
-  title: "رزرو تماس · رویان",
+  title: "رزرو تماس",
   description: "یک زمان برای تماس تلفنی با یکی از بنیان‌گذاران رویان انتخاب کنید.",
 };
 

@@ -15,7 +15,7 @@ import { scoreLabels, scoreSentence } from "@/lib/plan/format";
 // gets new versions after the call. Anyone with the link can read it (D-047); nothing here is editable data.
 
 export const metadata: Metadata = {
-  title: "پلن شما · رویان",
+  title: "پلن شما",
   robots: { index: false, follow: false },
 };
 
